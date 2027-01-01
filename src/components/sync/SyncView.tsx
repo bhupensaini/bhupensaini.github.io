@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Cloud,
   Database,
   Download,
   ExternalLink,
@@ -33,6 +34,13 @@ import {
   syncLeetCodeAccount,
   type SyncProgress,
 } from '@/services/leetcodeSync';
+import {
+  clearGistConfig,
+  loadGistConfig,
+  pullFromGist,
+  pushToGist,
+  saveGistConfig,
+} from '@/services/gistSync';
 import {
   parseImportedQuestionsJson,
   serializeQuestionsToCsv,
@@ -78,7 +86,46 @@ export function SyncView({
   const [bulkLoading, setBulkLoading] = useState(false);
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
 
+  // GitHub Gist cross-device sync
+  const [gistToken, setGistToken] = useState(() => loadGistConfig().token);
+  const [gistId, setGistId] = useState(() => loadGistConfig().gistId);
+  const [gistBusy, setGistBusy] = useState<'push' | 'pull' | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleGistPush = async () => {
+    setGistBusy('push');
+    try {
+      const res = await pushToGist(gistToken, gistId, questions, profile);
+      setGistId(res.gistId);
+      onNotify(
+        'success',
+        'Synced to GitHub Gist',
+        `Saved ${questions.length} questions to private gist ${res.gistId.slice(0, 8)}...`
+      );
+    } catch (err) {
+      onNotify('error', 'Gist push failed', err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setGistBusy(null);
+    }
+  };
+
+  const handleGistPull = async () => {
+    setGistBusy('pull');
+    try {
+      const payload = await pullFromGist(gistToken, gistId);
+      const { added, updated } = onBulkAddQuestions(payload.questions);
+      onNotify(
+        'success',
+        'Pulled from GitHub Gist',
+        `${added} new added, ${updated} merged from your private gist.`
+      );
+    } catch (err) {
+      onNotify('error', 'Gist pull failed', err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setGistBusy(null);
+    }
+  };
 
   const handleFullSync = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -421,6 +468,83 @@ export function SyncView({
           </div>
         </Card>
       )}
+
+      {/* Cross-Device Sync via Private GitHub Gist */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Cloud className="h-4 w-4 text-[var(--accent-text)]" />
+              Cross-Device Sync (Private GitHub Gist)
+            </CardTitle>
+            <CardDescription className="mt-1 leading-relaxed max-w-2xl">
+              Sync your questions, notes, code snippets, confidence scores, and revision states across
+              devices using a private GitHub Gist. Create a fine-grained or classic token with the{' '}
+              <code>gist</code> scope. Leave Gist ID blank on your first push to auto-create one.
+            </CardDescription>
+          </div>
+          {gistId && <Badge variant="info">Gist linked</Badge>}
+        </CardHeader>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl">
+          <Input
+            label="GitHub Token (gist scope)"
+            type="password"
+            placeholder="ghp_..."
+            value={gistToken}
+            onChange={(e) => {
+              const next = e.target.value;
+              setGistToken(next);
+              saveGistConfig({ token: next, gistId });
+            }}
+          />
+          <Input
+            label="Gist ID (auto-filled on first push)"
+            placeholder="Leave blank to create a new private gist"
+            value={gistId}
+            onChange={(e) => {
+              const next = e.target.value;
+              setGistId(next);
+              saveGistConfig({ token: gistToken, gistId: next });
+            }}
+          />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            loading={gistBusy === 'push'}
+            disabled={gistBusy !== null || !gistToken.trim()}
+            leftIcon={<Upload className="h-3.5 w-3.5" />}
+            onClick={() => void handleGistPush()}
+          >
+            Push to Gist
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={gistBusy === 'pull'}
+            disabled={gistBusy !== null || !gistToken.trim() || !gistId.trim()}
+            leftIcon={<Download className="h-3.5 w-3.5" />}
+            onClick={() => void handleGistPull()}
+          >
+            Pull from Gist
+          </Button>
+          {(gistToken || gistId) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                clearGistConfig();
+                setGistToken('');
+                setGistId('');
+                onNotify('info', 'Gist credentials cleared', 'Removed token and Gist ID from this browser.');
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+      </Card>
 
       {/* Secondary tools: Bulk Slug Import + Backup / Export */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
