@@ -74,7 +74,7 @@ export interface FilterState {
   sortDir: 'asc' | 'desc';
 }
 
-export type AppView = 'questions' | 'taxonomy' | 'sync';
+export type AppView = 'questions' | 'taxonomy' | 'flashcards' | 'sync';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 

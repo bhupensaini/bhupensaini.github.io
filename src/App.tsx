@@ -22,6 +22,7 @@ import { QuestionCardGrid } from '@/components/questions/QuestionCardGrid';
 import { QuestionFormModal } from '@/components/questions/QuestionFormModal';
 import { QuestionDetailDrawer } from '@/components/questions/QuestionDetailDrawer';
 import { TaxonomyView } from '@/components/taxonomy/TaxonomyView';
+import { FlashcardView } from '@/components/flashcards/FlashcardView';
 import { SyncView } from '@/components/sync/SyncView';
 import { mergeSyncedQuestions } from '@/services/leetcodeSync';
 import {
@@ -525,6 +526,14 @@ export function App() {
             questions={questions}
             onFilterByPattern={handleJumpToPattern}
             onFilterByTopic={handleJumpToTopic}
+          />
+        )}
+
+        {activeView === 'flashcards' && (
+          <FlashcardView
+            questions={questions}
+            onUpdateQuestion={handleUpdateQuestion}
+            onGoToSync={() => setActiveView('sync')}
           />
         )}
 

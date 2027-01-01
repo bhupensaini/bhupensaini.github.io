@@ -1,4 +1,4 @@
-import { Code2, Layers, ListChecks, Moon, Plus, RefreshCw, Sun } from 'lucide-react';
+import { Brain, Code2, Layers, ListChecks, Moon, Plus, RefreshCw, Sun } from 'lucide-react';
 import { Button, Tabs, type TabOption } from '@/components/ui';
 import type { AppView, LeetCodeUserProfile } from '@/types/question';
 import type { ThemeMode } from '@/services/storage';
@@ -33,6 +33,11 @@ export function Navbar({
       value: 'taxonomy',
       label: 'Patterns & Topics',
       icon: <Layers className="h-3.5 w-3.5" />,
+    },
+    {
+      value: 'flashcards',
+      label: 'Flashcards',
+      icon: <Brain className="h-3.5 w-3.5" />,
     },
     {
       value: 'sync',
