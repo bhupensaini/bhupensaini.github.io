@@ -16,6 +16,7 @@ import {
   Button,
   Card,
   EmptyState,
+  Input,
   ProgressBar,
   Select,
   difficultyToBadgeVariant,
@@ -44,6 +45,9 @@ export function FlashcardView({
   const [flipped, setFlipped] = useState(false);
   const [reviewedCount, setReviewedCount] = useState(0);
   const [gotItCount, setGotItCount] = useState(0);
+  const [timeInput, setTimeInput] = useState('');
+  const [spaceInput, setSpaceInput] = useState('');
+  const [editingComplexity, setEditingComplexity] = useState(false);
 
   const deck = useMemo(() => {
     const filtered = questions.filter((q) => {
@@ -68,6 +72,12 @@ export function FlashcardView({
   }, [diffFilter, statusFilter, shuffleSeed]);
 
   const current = deck[index] ?? null;
+
+  useEffect(() => {
+    setTimeInput(current?.timeComplexity ?? '');
+    setSpaceInput(current?.spaceComplexity ?? '');
+    setEditingComplexity(false);
+  }, [current?.id, current?.timeComplexity, current?.spaceComplexity]);
 
   const goNext = () => {
     if (deck.length === 0) return;
@@ -298,23 +308,69 @@ export function FlashcardView({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="p-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Time Complexity
-                    </div>
-                    <div className="text-sm font-mono font-semibold text-[var(--text-primary)] mt-0.5">
-                      {current.timeComplexity || '—'}
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Space Complexity
-                    </div>
-                    <div className="text-sm font-mono font-semibold text-[var(--text-primary)] mt-0.5">
-                      {current.spaceComplexity || '—'}
-                    </div>
-                  </div>
+                <div
+                  className="grid grid-cols-2 gap-2.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {editingComplexity || (!current.timeComplexity && !current.spaceComplexity) ? (
+                    <>
+                      <Input
+                        label="Time Complexity"
+                        placeholder="e.g. O(n log n)"
+                        value={timeInput}
+                        onChange={(e) => setTimeInput(e.target.value)}
+                      />
+                      <div className="flex items-end gap-1.5">
+                        <Input
+                          label="Space Complexity"
+                          placeholder="e.g. O(n)"
+                          value={spaceInput}
+                          onChange={(e) => setSpaceInput(e.target.value)}
+                        />
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="h-9 shrink-0"
+                          onClick={() => {
+                            onUpdateQuestion(current.id, {
+                              timeComplexity: timeInput.trim() || undefined,
+                              spaceComplexity: spaceInput.trim() || undefined,
+                            });
+                            setEditingComplexity(false);
+                          }}
+                        >
+                          Save
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div
+                        className="p-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] cursor-pointer hover:border-[var(--border-strong)]"
+                        onClick={() => setEditingComplexity(true)}
+                        title="Click to edit complexity"
+                      >
+                        <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Time Complexity
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-[var(--text-primary)] mt-0.5">
+                          {current.timeComplexity || 'Add…'}
+                        </div>
+                      </div>
+                      <div
+                        className="p-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] cursor-pointer hover:border-[var(--border-strong)]"
+                        onClick={() => setEditingComplexity(true)}
+                        title="Click to edit complexity"
+                      >
+                        <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          Space Complexity
+                        </div>
+                        <div className="text-sm font-mono font-semibold text-[var(--text-primary)] mt-0.5">
+                          {current.spaceComplexity || 'Add…'}
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {current.topics.length > 0 && (
