@@ -163,7 +163,7 @@
         </a>
       </nav>
 
-      <!-- Utility Actions: LeetCode Sync, Data, Shortcuts, Theme, Gist Sync -->
+      <!-- Utility Actions: LeetCode Sync, Data, Theme, Gist Sync -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button
           id="btn-open-lc-sync"
@@ -187,17 +187,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span class="hidden md:inline">Data</span>
-        </button>
-
-        <button
-          id="btn-open-shortcuts"
-          type="button"
-          title="Keyboard Shortcuts (?)"
-          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
         </button>
 
         <button
@@ -234,11 +223,11 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- =================================================================== -->
-    <!-- PAGE 1: HOME PAGE (#/home) — MY QUESTIONS, FILTERS & ANALYTICS      -->
+    <!-- PAGE 1: HOME PAGE (#/home) — MY QUESTIONS & FILTERS                 -->
     <!-- =================================================================== -->
     <section id="view-home" class="space-y-5">
       <!-- Top Summary Stats Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total</span>
           <span id="stat-total" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">0</span>
@@ -255,23 +244,19 @@
           <span class="text-xs font-medium text-purple-600 dark:text-purple-400">To Revisit</span>
           <span id="stat-revisit" class="text-base sm:text-lg font-bold text-purple-600 dark:text-purple-400">0</span>
         </div>
-        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between col-span-2 sm:col-span-1">
           <span class="text-xs font-medium text-rose-600 dark:text-rose-400">Due Today</span>
           <span id="stat-due" class="text-base sm:text-lg font-bold text-rose-600 dark:text-rose-400">0</span>
         </div>
-        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <span class="text-xs font-medium text-amber-600 dark:text-amber-400">Streak</span>
-          <span id="stat-streak" class="text-base sm:text-lg font-bold text-amber-600 dark:text-amber-400">0d</span>
-        </div>
       </div>
 
-      <!-- Quick Action Bar: Due Today Chip, Random Picker, Analytics Toggle -->
+      <!-- Quick Action Bar: Due Today Chip & Random Picker -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
           <button
             id="btn-due-today"
             type="button"
-            title="Toggle Due Today filter (d)"
+            title="Toggle Due Today filter"
             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-rose-400 transition-all"
           >
             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -282,7 +267,7 @@
           <button
             id="btn-random-picker"
             type="button"
-            title="Pick a random question from current filters (r)"
+            title="Pick a random question from current filters"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-all"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -291,71 +276,11 @@
             <span>Random Practice</span>
           </button>
         </div>
-
-        <button
-          id="btn-toggle-analytics"
-          type="button"
-          title="Toggle Analytics & Heatmap (a)"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all"
-        >
-          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          <span>Analytics &amp; Streak</span>
-          <svg id="analytics-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Collapsible Analytics & Activity Heatmap Panel -->
-      <div id="analytics-panel" class="hidden p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
-        <!-- Activity Heatmap Section -->
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Practice Activity Heatmap</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Last 26 weeks of added questions &amp; spaced-repetition reviews</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-4 text-xs">
-              <div><span class="text-slate-400">Current Streak:</span> <strong id="hm-current-streak" class="text-amber-600 dark:text-amber-400">0 days</strong></div>
-              <div><span class="text-slate-400">Longest Streak:</span> <strong id="hm-longest-streak" class="text-indigo-600 dark:text-indigo-400">0 days</strong></div>
-              <div><span class="text-slate-400">Total Activities:</span> <strong id="hm-total-reviews" class="text-emerald-600 dark:text-emerald-400">0</strong></div>
-            </div>
-          </div>
-          <div class="overflow-x-auto pb-2">
-            <div id="heatmap-grid" class="inline-flex gap-1"></div>
-          </div>
-          <div class="flex items-center justify-end gap-1.5 text-[11px] text-slate-400">
-            <span>Less</span>
-            <span class="w-3 h-3 rounded-sm bg-slate-100 dark:bg-slate-800"></span>
-            <span class="w-3 h-3 rounded-sm bg-emerald-200 dark:bg-emerald-900"></span>
-            <span class="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-emerald-700"></span>
-            <span class="w-3 h-3 rounded-sm bg-emerald-500 dark:bg-emerald-500"></span>
-            <span class="w-3 h-3 rounded-sm bg-emerald-600 dark:bg-emerald-400"></span>
-            <span>More</span>
-          </div>
-        </div>
-
-        <!-- Topic Mastery Breakdown Section -->
-        <div class="pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Topic Mastery Breakdown</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Click any topic to filter your questions below</p>
-            </div>
-            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
-              <button id="btn-mastery-weakest" type="button" class="px-2.5 py-1 rounded-lg font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">Weakest First</button>
-              <button id="btn-mastery-most" type="button" class="px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-400">Most Questions</button>
-            </div>
-          </div>
-          <div id="topic-mastery-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
       </div>
 
       <!-- Comprehensive Filter Bar -->
       <div id="filter-panel" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3.5">
-        <!-- Row 1: Search, Difficulty, Status, Quality, Sort -->
+        <!-- Row 1: Search, Difficulty, Status, Quality -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
           <div class="sm:col-span-2 lg:col-span-4 relative">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -364,7 +289,7 @@
             <input
               id="filter-search"
               type="text"
-              placeholder="Search title, #num, tags, notes... (/)"
+              placeholder="Search title, #num, tags, notes..."
               class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
             />
           </div>
@@ -715,7 +640,7 @@
   <!-- FOOTER                                                                -->
   <!-- ===================================================================== -->
   <footer class="border-t border-slate-200 dark:border-slate-800/80 py-5 text-center text-xs text-slate-400 dark:text-slate-500">
-    LeetTrack &middot; Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">?</kbd> for keyboard shortcuts &middot; Private GitHub Gist Sync &amp; LocalStorage
+    LeetTrack &middot; Private GitHub Gist Sync &amp; LocalStorage
   </footer>
 
   <!-- ===================================================================== -->
@@ -950,15 +875,15 @@
 
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Import &amp; Export Data</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Back up your tracker to JSON or work with spreadsheets via CSV.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Back up your tracker to JSON or work with spreadsheets via CSV.</p>
       </div>
 
       <!-- Export Section -->
       <div class="space-y-2.5">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Export</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Export</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <button id="btn-export-json" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
-            Export JSON
+            Export JSON (Full)
           </button>
           <button id="btn-export-csv-all" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">
             Export CSV (All)
@@ -971,34 +896,28 @@
 
       <!-- Import JSON Section -->
       <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Import JSON Backup</h3>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-            <input id="chk-json-replace" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Replace existing questions (unchecked = merge)</span>
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Import JSON</h3>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+            <input id="chk-json-replace" type="checkbox" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />
+            <span>Replace existing list</span>
           </label>
-          <button id="btn-import-json" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">
-            Choose JSON File
-          </button>
-          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
         </div>
+        <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btn-import-json" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">
+          Choose JSON Backup File...
+        </button>
       </div>
 
-      <!-- Bulk Import CSV Section -->
+      <!-- Import CSV Section -->
       <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Bulk Import CSV</h3>
-            <p class="text-[11px] text-slate-400">Requires a <code class="font-mono">title</code> column; optional: number, url, difficulty, status, tags, companies, sheets, notes.</p>
-          </div>
-          <button id="btn-import-csv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors shrink-0">
-            Choose CSV File
-          </button>
-          <input id="import-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
-        </div>
-
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bulk Import CSV</h3>
+        <input id="import-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
+        <button id="btn-import-csv" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">
+          Choose CSV Spreadsheet...
+        </button>
         <div id="csv-preview-box" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-between gap-3">
-          <span id="csv-preview-text" class="text-xs font-medium text-emerald-800 dark:text-emerald-300"></span>
+          <span id="csv-preview-text" class="text-xs text-emerald-800 dark:text-emerald-300 font-medium"></span>
           <button id="btn-confirm-csv-import" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0">
             Import Now
           </button>
@@ -1008,43 +927,17 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- KEYBOARD SHORTCUTS MODAL                                              -->
-  <!-- ===================================================================== -->
-  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 relative">
-      <button id="btn-close-shortcuts" type="button" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-      </button>
-
-      <div>
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Keyboard Shortcuts</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Available whenever you are not typing in an input field.</p>
-      </div>
-
-      <div class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Focus search bar</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">/</kbd></div>
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Add new question</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">n</kbd></div>
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Random Practice Spotlight</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">r</kbd></div>
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Toggle Due Today filter</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">d</kbd></div>
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Toggle Analytics &amp; Heatmap</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">a</kbd></div>
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Show shortcuts help</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">?</kbd></div>
-        <div class="py-2 flex items-center justify-between"><span class="text-slate-600 dark:text-slate-300">Close modal / blur search</span><kbd class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs">Esc</kbd></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
   <!-- GITHUB GIST SYNC MODAL                                                -->
   <!-- ===================================================================== -->
   <div id="gist-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 relative my-8">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 relative my-8">
       <button id="btn-close-gist" type="button" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
 
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Private GitHub Gist Sync</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sync your questions across devices for free using a private Gist.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Sync your questions across devices using a secret GitHub Gist.</p>
       </div>
 
       <div id="gist-error-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300"></div>
@@ -1052,74 +945,52 @@
 
       <!-- Connected Panel -->
       <div id="gist-connected-panel" class="hidden space-y-4">
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Connected to Secret Gist
-            </span>
-            <a id="gist-view-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Open on GitHub &rarr;</a>
+            <span class="text-slate-500">Gist ID:</span>
+            <div class="flex items-center gap-1.5">
+              <code id="gist-connected-id" class="font-mono text-indigo-600 dark:text-indigo-400"></code>
+              <button id="btn-copy-gist-id" type="button" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-500">Copy</button>
+            </div>
           </div>
-          <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800">
-            <code id="gist-connected-id" class="text-xs font-mono text-slate-700 dark:text-slate-300 truncate"></code>
-            <button id="btn-copy-gist-id" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Copy ID</button>
+          <div class="flex items-center justify-between gap-2">
+            <span id="gist-last-synced" class="text-slate-500">Last synced: Never</span>
+            <a id="gist-view-link" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">View on GitHub &rarr;</a>
           </div>
-          <p id="gist-last-synced" class="text-[11px] text-slate-400">Last synced: Never</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button id="btn-pull-gist" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">
-            Pull &amp; Merge
-          </button>
-          <button id="btn-push-gist" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
-            Push Now
-          </button>
+          <button id="btn-pull-gist" type="button" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">Pull from Gist</button>
+          <button id="btn-push-gist" type="button" class="py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Push to Gist</button>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-          <button id="btn-disconnect-gist" type="button" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
-            Disconnect Gist (keep local copy)
-          </button>
-        </div>
+        <button id="btn-disconnect-gist" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20">
+          Disconnect Gist (Switch to Local Mode)
+        </button>
       </div>
 
-      <!-- Setup Form Panel -->
+      <!-- Setup Panel -->
       <div id="gist-setup-panel" class="space-y-4">
         <form id="gist-connect-form" class="space-y-3">
           <div>
             <label for="gist-token-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              GitHub Personal Access Token (Classic, <code class="font-mono">gist</code> scope only) <span class="text-rose-500">*</span>
+              GitHub Personal Access Token (Classic, <code class="font-mono">gist</code> scope) <span class="text-rose-500">*</span>
             </label>
-            <input
-              id="gist-token-input"
-              type="password"
-              required
-              placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-            />
+            <input id="gist-token-input" type="password" required placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
           </div>
-
           <div>
             <label for="gist-id-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              Existing Gist ID or URL <span class="font-normal text-slate-400">(optional — auto-finds or creates one)</span>
+              Existing Gist ID or URL <span class="font-normal text-slate-400">(optional — auto-created if blank)</span>
             </label>
-            <input
-              id="gist-id-input"
-              type="text"
-              placeholder="Leave blank to auto-create secret gist"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-            />
+            <input id="gist-id-input" type="text" placeholder="Leave blank to find or create automatically" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
           </div>
-
-          <button id="btn-connect-gist" type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 transition-colors">
+          <button id="btn-connect-gist" type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20">
             Connect &amp; Sync
           </button>
         </form>
-
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-          <p class="font-semibold text-slate-700 dark:text-slate-300">How to create a token (30 seconds):</p>
-          <p>1. Go to GitHub &rarr; <strong>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Tokens (classic)</strong>.</p>
-          <p>2. Click <strong>Generate new token (classic)</strong>, check only <strong>gist</strong>, and paste it above. Your token is saved strictly in this browser's localStorage.</p>
-        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Your token is stored exclusively in this browser's <code class="font-mono">localStorage</code> and sent only to <code class="font-mono">api.github.com</code>.
+        </p>
       </div>
     </div>
   </div>
@@ -1190,9 +1061,7 @@
       let formSheets = [];
       let formApproaches = [];
       let expandedIds = new Set();
-      let activeApproachTab = new Map();
-      let analyticsOpen = false;
-      let masterySort = 'weakest';
+      let activeApproachTab = new Map(); // questionId -> approachIndex
       let pendingCsvImport = [];
       let duplicateMatchId = null;
 
@@ -1200,7 +1069,7 @@
       let formTimer = { running: false, elapsedSec: 0, interval: null };
       let randomTimer = { running: false, elapsedSec: 0, interval: null };
       let randomQuestionId = null;
-      let cardTimers = new Map();
+      let cardTimers = new Map(); // questionId -> { running, elapsedSec, interval }
 
       // Gist Sync
       let gistConfig = { token: '', gistId: '', lastSynced: '' };
@@ -1240,20 +1109,9 @@
         statAttempted: $('stat-attempted'),
         statRevisit: $('stat-revisit'),
         statDue: $('stat-due'),
-        statStreak: $('stat-streak'),
         btnDueToday: $('btn-due-today'),
         dueChipCount: $('due-chip-count'),
         btnRandomPicker: $('btn-random-picker'),
-        btnToggleAnalytics: $('btn-toggle-analytics'),
-        analyticsChevron: $('analytics-chevron'),
-        analyticsPanel: $('analytics-panel'),
-        heatmapGrid: $('heatmap-grid'),
-        hmCurrentStreak: $('hm-current-streak'),
-        hmLongestStreak: $('hm-longest-streak'),
-        hmTotalReviews: $('hm-total-reviews'),
-        topicMasteryList: $('topic-mastery-list'),
-        btnMasteryWeakest: $('btn-mastery-weakest'),
-        btnMasteryMost: $('btn-mastery-most'),
 
         // Filters
         filterSearch: $('filter-search'),
@@ -1329,8 +1187,7 @@
         csvPreviewBox: $('csv-preview-box'),
         csvPreviewText: $('csv-preview-text'),
 
-        // Shortcuts, Gist, LeetCode Sync, Delete Modals
-        shortcutsModal: $('shortcuts-modal'),
+        // Gist, LeetCode Sync & Delete Modals
         gistModal: $('gist-modal'),
         gistErrorBox: $('gist-error-box'),
         gistInfoBox: $('gist-info-box'),
@@ -1435,14 +1292,6 @@
       }
 
       function copyToClipboard(text, msg = 'Copied to clipboard') {
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
-        } else {
-          fallbackCopy(text, msg);
-        }
-      }
-
-      function fallbackCopy(text, msg) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -1495,11 +1344,9 @@
           }];
         }
 
-        const parsedNum = item.number !== undefined && item.number !== null && item.number !== '' ? Number(item.number) : null;
-
         return {
           id: item.id || generateId('q'),
-          number: Number.isFinite(parsedNum) ? parsedNum : null,
+          number: item.number !== undefined && item.number !== null && item.number !== '' ? Number(item.number) : null,
           title: String(item.title || 'Untitled').trim(),
           url: String(item.url || '').trim(),
           difficulty: ['Easy', 'Medium', 'Hard'].includes(item.difficulty) ? item.difficulty : 'Medium',
@@ -1661,6 +1508,7 @@
         };
         const kwRegex = lang === 'python' ? kwMap.python : lang === 'sql' ? kwMap.sql : kwMap.default;
 
+        // Single-pass tokenizer to avoid nested span corruption
         const tokenRegex = /(\/\/[^\n]*|#[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b)/g;
         let result = '';
         let lastIndex = 0;
@@ -2028,6 +1876,7 @@
           const res = await fetch(url, { signal: controller.signal });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
+          // Format 1: alfa-leetcode-api ({ submission: [...] })
           if (Array.isArray(data.submission)) {
             return data.submission.map((s) => ({
               title: s.title,
@@ -2036,6 +1885,7 @@
               lang: s.lang || '',
             }));
           }
+          // Format 2: faisalshohag ({ recentSubmissions: [...] })
           if (Array.isArray(data.recentSubmissions)) {
             return data.recentSubmissions
               .filter((s) => s.statusDisplay === 'Accepted')
@@ -2116,6 +1966,7 @@
           return;
         }
 
+        // Deduplicate submissions within the batch and against existing questions
         const existingSlugs = new Set(questions.map((q) => extractSlugFromUrl(q.url)).filter(Boolean));
         const existingUrls = new Set(questions.map((q) => (q.url || '').trim().toLowerCase().replace(/\/+$/, '')).filter(Boolean));
         const existingTitles = new Set(questions.map((q) => normalizeTitleKey(q.title)).filter(Boolean));
@@ -2199,151 +2050,6 @@
       }
 
       // =====================================================================
-      // ANALYTICS, STREAK & ACTIVITY HEATMAP
-      // =====================================================================
-      function computeActivityStats() {
-        const countsByDay = new Map();
-        let totalActivities = 0;
-
-        questions.forEach((q) => {
-          const cKey = toLocalDateKey(q.createdAt);
-          if (cKey) {
-            countsByDay.set(cKey, (countsByDay.get(cKey) || 0) + 1);
-            totalActivities++;
-          }
-          (q.reviewHistory || []).forEach((ts) => {
-            const rKey = toLocalDateKey(ts);
-            if (rKey) {
-              countsByDay.set(rKey, (countsByDay.get(rKey) || 0) + 1);
-              totalActivities++;
-            }
-          });
-        });
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        // Current Streak
-        let currentStreak = 0;
-        let checkDate = new Date(today);
-        if (!countsByDay.has(toLocalDateKey(checkDate))) {
-          checkDate.setDate(checkDate.getDate() - 1);
-        }
-        while (countsByDay.has(toLocalDateKey(checkDate))) {
-          currentStreak++;
-          checkDate.setDate(checkDate.getDate() - 1);
-        }
-
-        // Longest Streak
-        const sortedDays = Array.from(countsByDay.keys()).sort();
-        let longestStreak = 0;
-        let run = 0;
-        let prevTime = null;
-        for (const dayStr of sortedDays) {
-          const t = new Date(dayStr + 'T00:00:00').getTime();
-          if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) {
-            run++;
-          } else {
-            run = 1;
-          }
-          if (run > longestStreak) longestStreak = run;
-          prevTime = t;
-        }
-
-        return { countsByDay, currentStreak, longestStreak, totalActivities };
-      }
-
-      function renderAnalytics() {
-        const { countsByDay, currentStreak, longestStreak, totalActivities } = computeActivityStats();
-        els.statStreak.textContent = `${currentStreak}d`;
-        if (!analyticsOpen) return;
-
-        els.hmCurrentStreak.textContent = `${currentStreak} day${currentStreak === 1 ? '' : 's'}`;
-        els.hmLongestStreak.textContent = `${longestStreak} day${longestStreak === 1 ? '' : 's'}`;
-        els.hmTotalReviews.textContent = totalActivities;
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const totalDays = 26 * 7;
-        const startDate = new Date(today);
-        startDate.setDate(today.getDate() - totalDays + 1);
-        startDate.setDate(startDate.getDate() - startDate.getDay());
-
-        let colsHtml = '';
-        let cursor = new Date(startDate);
-        while (cursor <= today) {
-          let weekHtml = '<div class="flex flex-col gap-1">';
-          for (let d = 0; d < 7; d++) {
-            const key = toLocalDateKey(cursor);
-            const count = countsByDay.get(key) || 0;
-            const isFuture = cursor > today;
-            let bg = 'bg-slate-100 dark:bg-slate-800';
-            if (isFuture) bg = 'opacity-0 pointer-events-none';
-            else if (count >= 5) bg = 'bg-emerald-600 dark:bg-emerald-400';
-            else if (count >= 3) bg = 'bg-emerald-500 dark:bg-emerald-500';
-            else if (count >= 2) bg = 'bg-emerald-400 dark:bg-emerald-700';
-            else if (count >= 1) bg = 'bg-emerald-200 dark:bg-emerald-900';
-
-            weekHtml += `<div class="w-3 h-3 rounded-sm ${bg}" title="${key}: ${count} activit${count === 1 ? 'y' : 'ies'}"></div>`;
-            cursor.setDate(cursor.getDate() + 1);
-          }
-          weekHtml += '</div>';
-          colsHtml += weekHtml;
-        }
-        els.heatmapGrid.innerHTML = colsHtml;
-
-        // Topic Mastery Breakdown
-        const topicMap = new Map();
-        questions.forEach((q) => {
-          (q.tags || []).forEach((tag) => {
-            if (!topicMap.has(tag)) topicMap.set(tag, { tag, total: 0, solved: 0, attempted: 0, revisit: 0 });
-            const entry = topicMap.get(tag);
-            entry.total++;
-            if (q.status === 'Solved') entry.solved++;
-            else if (q.status === 'Attempted') entry.attempted++;
-            else entry.revisit++;
-          });
-        });
-
-        const topics = Array.from(topicMap.values()).map((t) => ({
-          ...t,
-          pct: t.total ? Math.round((t.solved / t.total) * 100) : 0,
-        }));
-
-        if (masterySort === 'weakest') {
-          topics.sort((a, b) => a.pct - b.pct || b.total - a.total);
-        } else {
-          topics.sort((a, b) => b.total - a.total || a.pct - b.pct);
-        }
-
-        if (topics.length === 0) {
-          els.topicMasteryList.innerHTML = '<p class="text-xs text-slate-400 col-span-2">Add tagged questions to see your topic mastery breakdown.</p>';
-          return;
-        }
-
-        els.topicMasteryList.innerHTML = topics
-          .map((t) => {
-            const solvedW = (t.solved / t.total) * 100;
-            const attW = (t.attempted / t.total) * 100;
-            const revW = (t.revisit / t.total) * 100;
-            return `
-              <button type="button" data-mastery-tag="${escapeHtml(t.tag)}" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-colors space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(t.tag)}</span>
-                  <span class="text-slate-500 dark:text-slate-400"><strong class="text-emerald-600 dark:text-emerald-400">${t.pct}%</strong> (${t.solved}/${t.total})</span>
-                </div>
-                <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
-                  <div style="width:${solvedW}%" class="bg-emerald-500"></div>
-                  <div style="width:${attW}%" class="bg-sky-500"></div>
-                  <div style="width:${revW}%" class="bg-purple-500"></div>
-                </div>
-              </button>
-            `;
-          })
-          .join('');
-      }
-
-      // =====================================================================
       // HOME PAGE RENDERING
       // =====================================================================
       function renderHome() {
@@ -2355,18 +2061,19 @@
         els.statDue.textContent = dueCount;
         els.dueChipCount.textContent = dueCount;
 
+        // Due Today Chip active styling
         if (filters.dueOnly) {
           els.btnDueToday.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 transition-all';
         } else {
           els.btnDueToday.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-rose-400 transition-all';
         }
 
-        renderAnalytics();
         renderFilterOptions();
         renderQuestionsList();
       }
 
       function renderFilterOptions() {
+        // Companies & Sheets dropdowns
         const companies = new Set();
         const sheets = new Set();
         const tagCounts = new Map();
@@ -2510,6 +2217,7 @@
 
           const timeLabel = q.timeSpentSec > 0 ? `<span class="text-[11px] font-mono text-slate-500 dark:text-slate-400" title="Total time spent">⏱ ${formatDurationShort(q.timeSpentSec)}</span>` : '';
 
+          // Expanded Drawer Content
           let drawerHtml = '';
           if (isExpanded) {
             const apps = q.approaches || [];
@@ -2541,6 +2249,7 @@
 
             drawerHtml = `
               <div class="px-4 sm:px-5 pb-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/50 space-y-4">
+                <!-- Inline Practice Timer & SM-2 Rating Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-semibold text-slate-500">Practice Timer:</span>
@@ -2664,6 +2373,7 @@
           </div>
         `;
 
+        // Prepare hidden notes & approaches
         els.randomRevealedContent.classList.add('hidden');
         els.btnRandomReveal.textContent = 'Reveal Notes & Approaches';
         els.randomRevealedContent.innerHTML = `
@@ -2692,15 +2402,6 @@
       // =====================================================================
       // ADD / EDIT FORM & APPROACHES BUILDER
       // =====================================================================
-      function resetFormTimer() {
-        if (formTimer.interval) clearInterval(formTimer.interval);
-        formTimer.interval = null;
-        formTimer.running = false;
-        formTimer.elapsedSec = 0;
-        els.btnFormTimerToggle.textContent = 'Start';
-        els.formTimerDisplay.textContent = '00:00';
-      }
-
       function renderChipGroup(list, selectedEl, suggestedEl, suggestions, colorCls, type) {
         selectedEl.innerHTML = list
           .map((item) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border ${colorCls}">${escapeHtml(item)}<button type="button" data-chip-remove="${type}" data-val="${escapeHtml(item)}" class="hover:text-rose-500 ml-0.5">&times;</button></span>`)
@@ -2762,7 +2463,6 @@
         formSheets = [];
         formApproaches = [{ id: generateId('app'), name: 'Optimal Solution', language: 'Python', timeComplexity: '', spaceComplexity: '', notes: '', code: '' }];
         els.questionForm.reset();
-        resetFormTimer();
         els.qAttempts.value = 1;
         els.qTimeSpent.value = '';
         els.duplicateWarning.classList.add('hidden');
@@ -2778,7 +2478,6 @@
 
       function populateFormForEdit(q) {
         editingId = q.id;
-        resetFormTimer();
         formTags = [...(q.tags || [])];
         formCompanies = [...(q.companies || [])];
         formSheets = [...(q.sheets || [])];
@@ -2844,6 +2543,7 @@
           persistAndSync('Question updated');
           window.location.hash = '#/home';
         } else {
+          // Schedule initial review in 1 day if To Revisit/Attempted, 3 days if Solved
           const initDays = status === 'Solved' ? 3 : 1;
           const nextRev = new Date(Date.now() + initDays * 86400000).toISOString();
           questions.unshift(normalizeQuestion({
@@ -3119,8 +2819,7 @@
       }
 
       function closeAllModals() {
-        [els.randomModal, els.dataModal, els.shortcutsModal, els.gistModal, els.lcSyncModal, els.deleteModal].forEach((m) => {
-          if (!m) return;
+        [els.randomModal, els.dataModal, els.gistModal, els.lcSyncModal, els.deleteModal].forEach((m) => {
           m.classList.add('hidden');
           m.classList.remove('flex');
         });
@@ -3167,19 +2866,9 @@
         $('btn-open-data').addEventListener('click', () => { els.csvPreviewBox.classList.add('hidden'); els.dataModal.classList.remove('hidden'); els.dataModal.classList.add('flex'); });
         $('btn-close-data').addEventListener('click', closeAllModals);
 
-        $('btn-open-shortcuts').addEventListener('click', () => { els.shortcutsModal.classList.remove('hidden'); els.shortcutsModal.classList.add('flex'); });
-        $('btn-close-shortcuts').addEventListener('click', closeAllModals);
-
         $('btn-close-random').addEventListener('click', closeRandomSpotlight);
         $('btn-random-done').addEventListener('click', closeRandomSpotlight);
         $('btn-cancel-delete').addEventListener('click', closeAllModals);
-
-        // Backdrop click to close modals
-        [els.randomModal, els.dataModal, els.shortcutsModal, els.gistModal, els.lcSyncModal, els.deleteModal].forEach((modal) => {
-          modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeAllModals();
-          });
-        });
 
         // Gist Actions
         els.gistConnectForm.addEventListener('submit', handleConnectGist);
@@ -3243,35 +2932,9 @@
 
         $('btn-load-sample').addEventListener('click', loadSampleData);
 
-        // Quick Actions & Analytics
+        // Quick Actions
         els.btnDueToday.addEventListener('click', () => { filters.dueOnly = !filters.dueOnly; renderHome(); });
         els.btnRandomPicker.addEventListener('click', openRandomSpotlight);
-        els.btnToggleAnalytics.addEventListener('click', () => {
-          analyticsOpen = !analyticsOpen;
-          els.analyticsPanel.classList.toggle('hidden', !analyticsOpen);
-          els.analyticsChevron.classList.toggle('rotate-180', analyticsOpen);
-          if (analyticsOpen) renderAnalytics();
-        });
-        els.btnMasteryWeakest.addEventListener('click', () => {
-          masterySort = 'weakest';
-          els.btnMasteryWeakest.className = 'px-2.5 py-1 rounded-lg font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
-          els.btnMasteryMost.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-400';
-          renderAnalytics();
-        });
-        els.btnMasteryMost.addEventListener('click', () => {
-          masterySort = 'most';
-          els.btnMasteryMost.className = 'px-2.5 py-1 rounded-lg font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
-          els.btnMasteryWeakest.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-400';
-          renderAnalytics();
-        });
-        els.topicMasteryList.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-mastery-tag]');
-          if (!btn) return;
-          const tag = btn.getAttribute('data-mastery-tag');
-          filters.tags.clear();
-          filters.tags.add(tag);
-          renderHome();
-        });
 
         // Filters
         els.filterSearch.addEventListener('input', (e) => { filters.search = e.target.value; renderHome(); });
@@ -3365,9 +3028,6 @@
 
         $('btn-confirm-delete').addEventListener('click', () => {
           if (!deleteTargetId) return;
-          const ct = cardTimers.get(deleteTargetId);
-          if (ct && ct.interval) clearInterval(ct.interval);
-          cardTimers.delete(deleteTargetId);
           questions = questions.filter((q) => q.id !== deleteTargetId);
           expandedIds.delete(deleteTargetId);
           deleteTargetId = null;
@@ -3381,3 +3041,146 @@
             stopRandomTimer();
           } else {
             randomTimer.running = true;
+            els.btnRandomTimerToggle.textContent = 'Pause';
+            randomTimer.interval = setInterval(() => { randomTimer.elapsedSec++; updateRandomTimerUI(); }, 1000);
+          }
+        });
+        els.btnRandomTimerReset.addEventListener('click', () => { stopRandomTimer(); randomTimer.elapsedSec = 0; updateRandomTimerUI(); });
+        els.btnRandomTimerSave.addEventListener('click', () => {
+          const q = questions.find((item) => item.id === randomQuestionId);
+          if (!q || randomTimer.elapsedSec === 0) return;
+          q.timeSpentSec = (q.timeSpentSec || 0) + randomTimer.elapsedSec;
+          q.updatedAt = new Date().toISOString();
+          const added = randomTimer.elapsedSec;
+          stopRandomTimer(); randomTimer.elapsedSec = 0; updateRandomTimerUI();
+          persistAndSync(`Saved ${formatDurationShort(added)} to "${q.title}"`);
+        });
+        els.btnRandomReveal.addEventListener('click', () => {
+          const hidden = els.randomRevealedContent.classList.toggle('hidden');
+          els.btnRandomReveal.textContent = hidden ? 'Reveal Notes & Approaches' : 'Hide Notes & Approaches';
+        });
+        $('btn-random-pick-another').addEventListener('click', openRandomSpotlight);
+        els.randomModal.addEventListener('click', (e) => {
+          const rateBtn = e.target.closest('[data-random-rate]');
+          if (!rateBtn) return;
+          const q = questions.find((item) => item.id === randomQuestionId);
+          if (!q) return;
+          const days = applySm2Rating(q, rateBtn.getAttribute('data-random-rate'));
+          persistAndSync(`Next review in ${days} day${days === 1 ? '' : 's'}`);
+        });
+
+        // Form URL Auto-Fill & Duplicate Guard
+        els.qUrl.addEventListener('input', () => {
+          const extracted = extractTitleFromLeetCodeUrl(els.qUrl.value);
+          if (extracted && !els.qTitle.value.trim()) {
+            els.qTitle.value = extracted;
+            els.autofillPill.classList.remove('hidden');
+            setTimeout(() => els.autofillPill.classList.add('hidden'), 3000);
+          }
+          checkDuplicates();
+        });
+        els.qTitle.addEventListener('input', checkDuplicates);
+        els.qNumber.addEventListener('input', checkDuplicates);
+        els.btnEditDuplicate.addEventListener('click', () => {
+          if (duplicateMatchId) window.location.hash = `#/edit/${encodeURIComponent(duplicateMatchId)}`;
+        });
+
+        // Form Timer
+        els.btnFormTimerToggle.addEventListener('click', () => {
+          if (formTimer.running) {
+            clearInterval(formTimer.interval); formTimer.running = false; els.btnFormTimerToggle.textContent = 'Start';
+          } else {
+            formTimer.running = true; els.btnFormTimerToggle.textContent = 'Pause';
+            formTimer.interval = setInterval(() => { formTimer.elapsedSec++; els.formTimerDisplay.textContent = formatTimer(formTimer.elapsedSec); }, 1000);
+          }
+        });
+        els.btnFormTimerReset.addEventListener('click', () => {
+          clearInterval(formTimer.interval); formTimer.running = false; formTimer.elapsedSec = 0;
+          els.btnFormTimerToggle.textContent = 'Start'; els.formTimerDisplay.textContent = '00:00';
+        });
+        els.btnFormTimerApply.addEventListener('click', () => {
+          const mins = Math.max(1, Math.round(formTimer.elapsedSec / 60));
+          els.qTimeSpent.value = (Number(els.qTimeSpent.value) || 0) + mins;
+          showToast(`Applied ${mins} min to Time Spent`, 'info');
+        });
+
+        // Form Chips (Tags, Companies, Sheets)
+        const bindChipInput = (inputEl, type) => {
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+              e.preventDefault(); addChip(type, inputEl.value); inputEl.value = '';
+            }
+          });
+        };
+        bindChipInput(els.qTagInput, 'tag');
+        bindChipInput(els.qCompanyInput, 'company');
+        bindChipInput(els.qSheetInput, 'sheet');
+
+        els.questionForm.addEventListener('click', (e) => {
+          const addBtn = e.target.closest('[data-chip-add]');
+          if (addBtn) { addChip(addBtn.getAttribute('data-chip-add'), addBtn.getAttribute('data-val')); return; }
+          const remBtn = e.target.closest('[data-chip-remove]');
+          if (remBtn) {
+            const type = remBtn.getAttribute('data-chip-remove');
+            const val = remBtn.getAttribute('data-val');
+            if (type === 'tag') formTags = formTags.filter((x) => x !== val);
+            else if (type === 'company') formCompanies = formCompanies.filter((x) => x !== val);
+            else formSheets = formSheets.filter((x) => x !== val);
+            renderAllFormChips();
+            return;
+          }
+          const remApp = e.target.closest('[data-remove-approach]');
+          if (remApp) {
+            formApproaches.splice(Number(remApp.getAttribute('data-remove-approach')), 1);
+            renderApproachesForm();
+          }
+        });
+
+        // Form Markdown Write/Preview Toggle
+        els.btnNotesWrite.addEventListener('click', () => {
+          els.qNotes.classList.remove('hidden'); els.qNotesPreview.classList.add('hidden');
+          els.btnNotesWrite.className = 'px-2.5 py-1 rounded-md font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+          els.btnNotesPreview.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-400';
+        });
+        els.btnNotesPreview.addEventListener('click', () => {
+          els.qNotesPreview.innerHTML = renderMarkdown(els.qNotes.value) || '<p class="text-slate-400">Nothing to preview.</p>';
+          els.qNotes.classList.add('hidden'); els.qNotesPreview.classList.remove('hidden');
+          els.btnNotesPreview.className = 'px-2.5 py-1 rounded-md font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+          els.btnNotesWrite.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-400';
+        });
+
+        // Dynamic Approaches
+        els.btnAddApproach.addEventListener('click', () => {
+          formApproaches.push({ id: generateId('app'), name: `Approach ${formApproaches.length + 1}`, language: 'Python', timeComplexity: '', spaceComplexity: '', notes: '', code: '' });
+          renderApproachesForm();
+        });
+        els.approachesFormContainer.addEventListener('input', (e) => {
+          const field = e.target.getAttribute('data-app-field');
+          if (!field) return;
+          const idx = Number(e.target.getAttribute('data-idx'));
+          if (formApproaches[idx]) formApproaches[idx][field] = e.target.value;
+        });
+
+        els.questionForm.addEventListener('submit', (e) => { e.preventDefault(); handleSaveQuestion(false); });
+        els.btnSaveAnother.addEventListener('click', () => handleSaveQuestion(true));
+      }
+
+      // =====================================================================
+      // INITIALIZATION
+      // =====================================================================
+      initTheme();
+      questions = loadLocalQuestions();
+      loadGistConfig();
+      bindEvents();
+      handleRoute();
+
+      if (isGistConnected()) {
+        setSyncStatus('synced');
+        pullQuestionsFromGist(true);
+      } else {
+        setSyncStatus('local');
+      }
+    })();
+  </script>
+</body>
+</html>
