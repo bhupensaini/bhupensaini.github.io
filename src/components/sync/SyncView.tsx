@@ -27,6 +27,8 @@ import {
 import {
   DEFAULT_USERNAME,
   fetchQuestionBySlug,
+  getLeetCodeProxyUrl,
+  setCustomProxyUrl,
   syncAllSolvedWithSession,
   syncLeetCodeAccount,
   type SyncProgress,
@@ -61,6 +63,10 @@ export function SyncView({
 }: SyncViewProps) {
   const [username] = useState(DEFAULT_USERNAME);
   const [sessionCookie, setSessionCookie] = useState('');
+  const [proxyUrl, setProxyUrl] = useState(() => {
+    const current = getLeetCodeProxyUrl();
+    return current === '/api/leetcode' ? '' : current;
+  });
   const [syncing, setSyncing] = useState(false);
   const [progress, setProgress] = useState<SyncProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -265,6 +271,17 @@ export function SyncView({
             &rarr; <code>https://leetcode.com</code> &rarr; copy the value of{' '}
             <code>LEETCODE_SESSION</code>.
           </p>
+          <Input
+            label="Proxy URL (required on GitHub Pages, optional locally)"
+            placeholder="https://leettrack-proxy.<your-subdomain>.workers.dev"
+            value={proxyUrl}
+            onChange={(e) => {
+              const next = e.target.value;
+              setProxyUrl(next);
+              setCustomProxyUrl(next);
+            }}
+            hint="Deploy cloudflare-worker/worker.js to Cloudflare Workers (free) and paste the URL here."
+          />
         </form>
 
         {progress && (

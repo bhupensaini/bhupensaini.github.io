@@ -4,7 +4,33 @@ import type { Difficulty, LeetCodeUserProfile, Question } from '@/types/question
 export const DEFAULT_USERNAME = 'bhupensaini';
 
 const PROXY_ENDPOINT = '/api/leetcode';
+const CUSTOM_PROXY_KEY = 'leettrack.proxy_url.v1';
 const ALFA_API_BASE = 'https://alfa-leetcode-api.onrender.com';
+
+export function getLeetCodeProxyUrl(): string {
+  const envUrl = (import.meta.env.VITE_LEETCODE_PROXY_URL as string | undefined)?.trim();
+  if (envUrl) return envUrl;
+  try {
+    const saved = localStorage.getItem(CUSTOM_PROXY_KEY)?.trim();
+    if (saved) return saved;
+  } catch {
+    // ignore
+  }
+  return PROXY_ENDPOINT;
+}
+
+export function setCustomProxyUrl(url: string): void {
+  try {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      localStorage.removeItem(CUSTOM_PROXY_KEY);
+    } else {
+      localStorage.setItem(CUSTOM_PROXY_KEY, trimmed);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 const SOLVED_PROBLEMSET_QUERY = `
   query problemsetSolved($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
@@ -177,7 +203,8 @@ async function queryLeetCodeGraphQL<T>(
     headers['X-LeetCode-Session'] = sessionCookie.trim();
   }
 
-  const res = await fetch(PROXY_ENDPOINT, {
+  const endpoint = getLeetCodeProxyUrl();
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers,
     body: JSON.stringify({ query, variables }),
@@ -186,7 +213,7 @@ async function queryLeetCodeGraphQL<T>(
 
   if (res.status === 404 || res.status === 405) {
     throw new Error(
-      'Local LeetCode proxy (/api/leetcode) is unavailable on static hosting (e.g. GitHub Pages). Run `npm run dev` locally to use Full Sync with your LEETCODE_SESSION cookie.'
+      'LeetCode proxy is not configured for this site yet. Deploy cloudflare-worker/worker.js (free) and paste your Worker URL in Proxy URL below, or run `npm run dev` locally.'
     );
   }
 
