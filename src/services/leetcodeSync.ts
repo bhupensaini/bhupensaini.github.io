@@ -184,6 +184,12 @@ async function queryLeetCodeGraphQL<T>(
     signal,
   });
 
+  if (res.status === 404 || res.status === 405) {
+    throw new Error(
+      'Local LeetCode proxy (/api/leetcode) is unavailable on static hosting (e.g. GitHub Pages). Run `npm run dev` locally to use Full Sync with your LEETCODE_SESSION cookie.'
+    );
+  }
+
   if (!res.ok) {
     throw new Error(`Proxy responded with HTTP ${res.status}`);
   }

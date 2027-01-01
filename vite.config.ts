@@ -23,9 +23,14 @@ export default defineConfig({
         },
         configure: (proxy) => {
           proxy.on('proxyReq', (proxyReq, req) => {
-            const session = req.headers['x-leetcode-session'];
-            if (typeof session === 'string' && session.trim()) {
-              proxyReq.setHeader('Cookie', `LEETCODE_SESSION=${session.trim()}`);
+            const raw = req.headers['x-leetcode-session'];
+            if (typeof raw === 'string' && raw.trim()) {
+              const cleaned = raw
+                .trim()
+                .replace(/^LEETCODE_SESSION=/i, '')
+                .replace(/^["']|["']$/g, '')
+                .trim();
+              proxyReq.setHeader('Cookie', `LEETCODE_SESSION=${cleaned}`);
             }
             proxyReq.removeHeader('x-leetcode-session');
           });
@@ -47,9 +52,14 @@ export default defineConfig({
         },
         configure: (proxy) => {
           proxy.on('proxyReq', (proxyReq, req) => {
-            const session = req.headers['x-leetcode-session'];
-            if (typeof session === 'string' && session.trim()) {
-              proxyReq.setHeader('Cookie', `LEETCODE_SESSION=${session.trim()}`);
+            const raw = req.headers['x-leetcode-session'];
+            if (typeof raw === 'string' && raw.trim()) {
+              const cleaned = raw
+                .trim()
+                .replace(/^LEETCODE_SESSION=/i, '')
+                .replace(/^["']|["']$/g, '')
+                .trim();
+              proxyReq.setHeader('Cookie', `LEETCODE_SESSION=${cleaned}`);
             }
             proxyReq.removeHeader('x-leetcode-session');
           });
