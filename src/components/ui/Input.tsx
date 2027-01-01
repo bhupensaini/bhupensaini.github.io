@@ -1,109 +1,75 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import React from 'react';
+import { cn } from '@/lib/utils';
 
-interface FieldWrapperProps {
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
-  helperText?: string;
+  hint?: string;
   error?: string;
-  children: ReactNode;
-  className?: string;
+  leftIcon?: React.ReactNode;
+  rightElement?: React.ReactNode;
+  containerClassName?: string;
 }
 
-export function FieldWrapper({ label, helperText, error, children, className = '' }: FieldWrapperProps) {
-  return (
-    <div className={`space-y-1.5 ${className}`}>
-      {label && (
-        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</label>
-      )}
-      {children}
-      {error ? (
-        <p className="text-[11px] text-rose-500">{error}</p>
-      ) : helperText ? (
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">{helperText}</p>
-      ) : null}
-    </div>
-  );
-}
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  (
+    {
+      label,
+      hint,
+      error,
+      leftIcon,
+      rightElement,
+      className,
+      containerClassName,
+      id,
+      ...props
+    },
+    ref
+  ) => {
+    const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
-const CONTROL_BASE =
-  'w-full rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-700/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-colors';
-
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
-  helperText?: string;
-  error?: string;
-  leftIcon?: ReactNode;
-  rightSlot?: ReactNode;
-  wrapperClassName?: string;
-}
-
-export function Input({
-  label,
-  helperText,
-  error,
-  leftIcon,
-  rightSlot,
-  wrapperClassName = '',
-  className = '',
-  ...rest
-}: InputProps) {
-  return (
-    <FieldWrapper label={label} helperText={helperText} error={error} className={wrapperClassName}>
-      <div className="relative flex items-center">
-        {leftIcon && <span className="absolute left-3 text-slate-400 pointer-events-none">{leftIcon}</span>}
-        <input
-          className={`${CONTROL_BASE} py-2 ${leftIcon ? 'pl-9' : 'px-3'} ${rightSlot ? 'pr-9' : 'pr-3'} ${className}`}
-          {...rest}
-        />
-        {rightSlot && <div className="absolute right-2 flex items-center">{rightSlot}</div>}
+    return (
+      <div className={cn('w-full', containerClassName)}>
+        {label && (
+          <label
+            htmlFor={inputId}
+            className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5"
+          >
+            {label}
+          </label>
+        )}
+        <div className="relative flex items-center">
+          {leftIcon && (
+            <span className="pointer-events-none absolute left-3 text-[var(--text-muted)] inline-flex items-center">
+              {leftIcon}
+            </span>
+          )}
+          <input
+            ref={ref}
+            id={inputId}
+            className={cn(
+              'w-full h-9 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]',
+              'transition-colors duration-150',
+              'focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20',
+              'disabled:opacity-50 disabled:cursor-not-allowed',
+              leftIcon ? 'pl-9' : 'pl-3',
+              rightElement ? 'pr-9' : 'pr-3',
+              error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20',
+              className
+            )}
+            {...props}
+          />
+          {rightElement && (
+            <div className="absolute right-2 flex items-center">{rightElement}</div>
+          )}
+        </div>
+        {error ? (
+          <p className="mt-1 text-xs text-rose-500">{error}</p>
+        ) : hint ? (
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{hint}</p>
+        ) : null}
       </div>
-    </FieldWrapper>
-  );
-}
+    );
+  }
+);
 
-interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string;
-  helperText?: string;
-  error?: string;
-  wrapperClassName?: string;
-}
-
-export function TextArea({
-  label,
-  helperText,
-  error,
-  wrapperClassName = '',
-  className = '',
-  ...rest
-}: TextAreaProps) {
-  return (
-    <FieldWrapper label={label} helperText={helperText} error={error} className={wrapperClassName}>
-      <textarea className={`${CONTROL_BASE} px-3 py-2 ${className}`} {...rest} />
-    </FieldWrapper>
-  );
-}
-
-export interface SelectOption {
-  value: string;
-  label: string;
-}
-
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string;
-  helperText?: string;
-  options: SelectOption[];
-  wrapperClassName?: string;
-}
-
-export function Select({ label, helperText, options, wrapperClassName = '', className = '', ...rest }: SelectProps) {
-  return (
-    <FieldWrapper label={label} helperText={helperText} className={wrapperClassName}>
-      <select className={`${CONTROL_BASE} px-3 py-2 cursor-pointer ${className}`} {...rest}>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900">
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </FieldWrapper>
-  );
-}
+Input.displayName = 'Input';

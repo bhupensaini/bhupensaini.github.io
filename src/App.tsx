@@ -1,544 +1,608 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Clock, Flame, Plus, RefreshCw, Target } from 'lucide-react';
-import { AnalyticsView } from './components/AnalyticsView';
-import { DataModal } from './components/DataModal';
-import { GistSyncModal } from './components/GistSyncModal';
-import { Header } from './components/Header';
-import { LeetCodeSyncModal } from './components/LeetCodeSyncModal';
-import { QuestionCard } from './components/QuestionCard';
-import { QuestionDetailModal } from './components/QuestionDetailModal';
-import { QuestionFilters } from './components/QuestionFilters';
-import { QuestionFormView } from './components/QuestionFormView';
-import { RandomSpotlightModal } from './components/RandomSpotlightModal';
-import { ReviewView } from './components/ReviewView';
-import { Button, ConfirmModal, EmptyState, StatCard, ToastProvider, useToast } from './components/ui';
-import { DIFFICULTY_RANK, STATUSES } from './constants/presets';
-import { useTheme } from './hooks/useTheme';
-import { fetchGistQuestions, isGistConnected, mergeQuestions, pushGistQuestions } from './services/gistApi';
 import {
-  loadCachedProfile,
-  loadGistConfig,
-  loadLocalQuestions,
-  saveCachedProfile,
-  saveGistConfig,
-  saveLocalQuestions,
-} from './services/storage';
+  CheckCircle2,
+  Layers,
+  Plus,
+  RefreshCw,
+  SearchX,
+} from 'lucide-react';
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  StackedProgressBar,
+  StatCard,
+  ToastContainer,
+} from '@/components/ui';
+import { Navbar } from '@/components/layout/Navbar';
+import { FilterBar, type ViewMode } from '@/components/questions/FilterBar';
+import { QuestionTable } from '@/components/questions/QuestionTable';
+import { QuestionCardGrid } from '@/components/questions/QuestionCardGrid';
+import { QuestionFormModal } from '@/components/questions/QuestionFormModal';
+import { QuestionDetailDrawer } from '@/components/questions/QuestionDetailDrawer';
+import { TaxonomyView } from '@/components/taxonomy/TaxonomyView';
+import { SyncView } from '@/components/sync/SyncView';
+import { mergeSyncedQuestions } from '@/services/leetcodeSync';
+import {
+  loadProfile,
+  loadQuestions,
+  loadTheme,
+  saveProfile,
+  saveQuestions,
+  saveTheme,
+  type ThemeMode,
+} from '@/services/storage';
 import type {
-  ActiveView,
-  Difficulty,
+  AppView,
   FilterState,
-  GistConfig,
-  LeetCodeProfileStats,
-  LeetCodeSyncResult,
+  LeetCodeUserProfile,
   Question,
-  ReviewRating,
-  SyncState,
-} from './types/question';
-import { applySm2Rating, getReviewStatus, isQuestionDue } from './utils/sm2';
+  QuestionFormData,
+  QuestionStatus,
+  ToastMessage,
+  ToastType,
+} from '@/types/question';
 
-const DEFAULT_FILTERS: FilterState = {
+const INITIAL_FILTERS: FilterState = {
   search: '',
-  difficulty: 'All',
-  status: 'All',
-  topic: 'All',
-  pattern: 'All',
-  company: 'All',
-  sheet: 'All',
-  dueOnly: false,
-  sortBy: 'updated_desc',
+  difficulties: [],
+  statuses: [],
+  topics: [],
+  patterns: [],
+  starredOnly: false,
+  sortBy: 'recent',
+  sortDir: 'desc',
 };
 
-function LeetTrackApp() {
-  const { isDark, toggleTheme } = useTheme();
-  const { showToast } = useToast();
+const DIFFICULTY_RANK = { Easy: 1, Medium: 2, Hard: 3 };
+const STATUS_CYCLE: Record<QuestionStatus, QuestionStatus> = {
+  Solved: 'Needs Revision',
+  'Needs Revision': 'Attempted',
+  Attempted: 'Solved',
+};
 
-  const [questions, setQuestions] = useState<Question[]>(() => loadLocalQuestions());
-  const [gistConfig, setGistConfig] = useState<GistConfig>(() => loadGistConfig());
-  const [profile, setProfile] = useState<LeetCodeProfileStats | null>(() => loadCachedProfile());
-  const [syncState, setSyncState] = useState<SyncState>('idle');
+export function App() {
+  const [questions, setQuestions] = useState<Question[]>(loadQuestions);
+  const [profile, setProfile] = useState<LeetCodeUserProfile | null>(loadProfile);
+  const [theme, setTheme] = useState<ThemeMode>(loadTheme);
 
-  const [activeView, setActiveView] = useState<ActiveView>('questions');
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const [activeView, setActiveView] = useState<AppView>('questions');
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
+
+  const [formOpen, setFormOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
-  const [viewingQuestion, setViewingQuestion] = useState<Question | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Question | null>(null);
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
 
-  const [lcSyncOpen, setLcSyncOpen] = useState(false);
-  const [gistOpen, setGistOpen] = useState(false);
-  const [dataOpen, setDataOpen] = useState(false);
-  const [randomOpen, setRandomOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<Question | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
 
-  // Persist to localStorage automatically
-  useEffect(() => {
-    saveLocalQuestions(questions);
-  }, [questions]);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const pushToGistIfConnected = useCallback(
-    async (nextQuestions: Question[], cfg: GistConfig = gistConfig) => {
-      if (!isGistConnected(cfg)) return;
-      setSyncState('syncing');
-      try {
-        await pushGistQuestions(cfg, nextQuestions);
-        const updatedCfg = { ...cfg, lastSynced: new Date().toISOString() };
-        setGistConfig(updatedCfg);
-        saveGistConfig(updatedCfg);
-        setSyncState('synced');
-      } catch {
-        setSyncState('error');
-        showToast('Saved locally, but GitHub Gist sync failed.', 'error');
-      }
-    },
-    [gistConfig, showToast],
-  );
-
-  const pullAndMergeGist = useCallback(
-    async (cfg: GistConfig) => {
-      if (!isGistConnected(cfg)) return;
-      setSyncState('syncing');
-      try {
-        const remote = await fetchGistQuestions(cfg);
-        const merged = mergeQuestions(questions, remote);
-        setQuestions(merged);
-        await pushGistQuestions(cfg, merged);
-        const nextCfg = { ...cfg, lastSynced: new Date().toISOString() };
-        setGistConfig(nextCfg);
-        saveGistConfig(nextCfg);
-        setSyncState('synced');
-        showToast(`Synced with GitHub Gist (${merged.length} questions)`);
-      } catch (err) {
-        setSyncState('error');
-        showToast(err instanceof Error ? err.message : 'GitHub Gist sync failed', 'error');
-      }
-    },
-    [questions, showToast],
-  );
-
-  // Initial background pull if Gist is connected
-  useEffect(() => {
-    if (!isGistConnected(gistConfig)) return;
-    let cancelled = false;
-    (async () => {
-      setSyncState('syncing');
-      try {
-        const remote = await fetchGistQuestions(gistConfig);
-        if (cancelled) return;
-        setQuestions((prev) => {
-          const merged = mergeQuestions(prev, remote);
-          saveLocalQuestions(merged);
-          return merged;
-        });
-        setSyncState('synced');
-      } catch {
-        if (!cancelled) setSyncState('error');
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // Run only once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const notify = useCallback((type: ToastType, title: string, description?: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, type, title, description }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
   }, []);
 
-  const commitQuestions = useCallback(
-    (next: Question[], toastMsg?: string) => {
-      setQuestions(next);
-      if (toastMsg) showToast(toastMsg);
-      void pushToGistIfConnected(next);
-    },
-    [pushToGistIfConnected, showToast],
+  useEffect(() => {
+    saveQuestions(questions);
+  }, [questions]);
+
+  useEffect(() => {
+    saveProfile(profile);
+  }, [profile]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    saveTheme(theme);
+  }, [theme]);
+
+  const selectedQuestion = useMemo(
+    () => questions.find((q) => q.id === selectedQuestionId) ?? null,
+    [questions, selectedQuestionId]
   );
 
-  // Derived tag catalogs
-  const { allTopics, allPatterns, allCompanies, allSheets, dueCount, easyCount, mediumCount, hardCount, solvedCount } =
-    useMemo(() => {
-      const topics = new Set<string>();
-      const patterns = new Set<string>();
-      const companies = new Set<string>();
-      const sheets = new Set<string>();
-      let due = 0;
-      let easy = 0;
-      let medium = 0;
-      let hard = 0;
-      let solved = 0;
+  // Aggregate counts
+  const stats = useMemo(() => {
+    const easy = questions.filter((q) => q.difficulty === 'Easy').length;
+    const medium = questions.filter((q) => q.difficulty === 'Medium').length;
+    const hard = questions.filter((q) => q.difficulty === 'Hard').length;
+    const needsRevision = questions.filter((q) => q.status === 'Needs Revision').length;
+    const patternSet = new Set<string>();
+    const topicSet = new Set<string>();
+    for (const q of questions) {
+      q.patterns.forEach((p) => patternSet.add(p));
+      q.topics.forEach((t) => topicSet.add(t));
+    }
+    return {
+      total: questions.length,
+      easy,
+      medium,
+      hard,
+      needsRevision,
+      uniquePatterns: patternSet.size,
+      uniqueTopics: topicSet.size,
+    };
+  }, [questions]);
 
-      for (const q of questions) {
-        q.topics.forEach((t) => topics.add(t));
-        q.patterns.forEach((p) => patterns.add(p));
-        q.companies.forEach((c) => companies.add(c));
-        q.sheets.forEach((s) => sheets.add(s));
-        if (isQuestionDue(q)) due++;
-        if (q.difficulty === 'Easy') easy++;
-        else if (q.difficulty === 'Medium') medium++;
-        else hard++;
-        if (q.status === 'Solved') solved++;
-      }
+  const availableTopics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const q of questions) {
+      for (const t of q.topics) counts.set(t, (counts.get(t) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [questions]);
 
-      const sortAlpha = (s: Set<string>) => Array.from(s).sort((a, b) => a.localeCompare(b));
-      return {
-        allTopics: sortAlpha(topics),
-        allPatterns: sortAlpha(patterns),
-        allCompanies: sortAlpha(companies),
-        allSheets: sortAlpha(sheets),
-        dueCount: due,
-        easyCount: easy,
-        mediumCount: medium,
-        hardCount: hard,
-        solvedCount: solved,
-      };
-    }, [questions]);
+  const availablePatterns = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const q of questions) {
+      for (const p of q.patterns) counts.set(p, (counts.get(p) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [questions]);
 
-  // Filtered & sorted list
   const filteredQuestions = useMemo(() => {
-    const qLower = filters.search.trim().toLowerCase();
+    const q = filters.search.trim().toLowerCase();
 
     const list = questions.filter((item) => {
-      if (filters.difficulty !== 'All' && item.difficulty !== filters.difficulty) return false;
-      if (filters.status !== 'All' && item.status !== filters.status) return false;
-      if (filters.topic !== 'All' && !item.topics.includes(filters.topic)) return false;
-      if (filters.pattern !== 'All' && !item.patterns.includes(filters.pattern)) return false;
-      if (filters.company !== 'All' && !item.companies.includes(filters.company)) return false;
-      if (filters.sheet !== 'All' && !item.sheets.includes(filters.sheet)) return false;
-      if (filters.dueOnly && !isQuestionDue(item)) return false;
-
-      if (qLower) {
-        const haystack = [
-          item.number ? `#${item.number} ${item.number}` : '',
+      if (filters.difficulties.length > 0 && !filters.difficulties.includes(item.difficulty)) {
+        return false;
+      }
+      if (filters.statuses.length > 0 && !filters.statuses.includes(item.status)) {
+        return false;
+      }
+      if (filters.starredOnly && !item.starred) {
+        return false;
+      }
+      if (
+        filters.topics.length > 0 &&
+        !filters.topics.every((t) => item.topics.includes(t))
+      ) {
+        return false;
+      }
+      if (
+        filters.patterns.length > 0 &&
+        !filters.patterns.every((p) => item.patterns.includes(p))
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = [
+          item.frontendId?.toString() ?? '',
           item.title,
-          item.difficulty,
+          item.slug,
+          item.notes ?? '',
           ...item.topics,
           ...item.patterns,
-          ...item.companies,
-          ...item.sheets,
-          item.notes,
         ]
           .join(' ')
           .toLowerCase();
-        if (!haystack.includes(qLower)) return false;
+        if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    list.sort((a, b) => {
+    const dir = filters.sortDir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
       switch (filters.sortBy) {
-        case 'created_desc':
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case 'number_asc':
-          return (a.number ?? 999999) - (b.number ?? 999999);
-        case 'difficulty_asc':
-          return DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty];
-        case 'difficulty_desc':
-          return DIFFICULTY_RANK[b.difficulty] - DIFFICULTY_RANK[a.difficulty];
-        case 'title_asc':
-          return a.title.localeCompare(b.title);
-        case 'review_due':
-          return getReviewStatus(a).daysDiff - getReviewStatus(b).daysDiff;
-        case 'updated_desc':
+        case 'frontendId':
+          return ((a.frontendId ?? 999999) - (b.frontendId ?? 999999)) * dir;
+        case 'difficulty':
+          return (DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty]) * dir;
+        case 'title':
+          return a.title.localeCompare(b.title) * dir;
+        case 'confidence':
+          return (a.confidence - b.confidence) * dir;
+        case 'recent':
         default:
-          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+          return (new Date(a.solvedAt).getTime() - new Date(b.solvedAt).getTime()) * dir;
       }
     });
-
-    return list;
   }, [questions, filters]);
 
-  const handleSaveQuestion = (record: Question) => {
-    const exists = questions.some((q) => q.id === record.id);
-    const next = exists ? questions.map((q) => (q.id === record.id ? record : q)) : [record, ...questions];
-    commitQuestions(next, exists ? 'Question updated!' : 'Question added!');
-    setEditingQuestion(null);
-    setActiveView('questions');
-  };
+  const handleSaveQuestion = (data: QuestionFormData, existingId?: string) => {
+    const solvedIso = data.solvedAt
+      ? new Date(`${data.solvedAt}T12:00:00`).toISOString()
+      : new Date().toISOString();
 
-  const handleDeleteQuestion = (target: Question) => {
-    const next = questions.filter((q) => q.id !== target.id);
-    commitQuestions(next, `Deleted "${target.title}"`);
-  };
-
-  const handleCycleStatus = (target: Question) => {
-    const idx = STATUSES.indexOf(target.status);
-    const nextStatus = STATUSES[(idx + 1) % STATUSES.length];
-    const next = questions.map((q) =>
-      q.id === target.id ? { ...q, status: nextStatus, updatedAt: new Date().toISOString() } : q,
-    );
-    commitQuestions(next, `Status → ${nextStatus}`);
-  };
-
-  const handleRateReview = (target: Question, rating: ReviewRating) => {
-    const updated = applySm2Rating(target, rating);
-    const next = questions.map((q) => (q.id === target.id ? updated : q));
-    commitQuestions(next, `Scheduled next review in ${updated.intervalDays}d`);
-    if (viewingQuestion?.id === target.id) {
-      setViewingQuestion(updated);
-    }
-  };
-
-  const handleSyncedQuestions = (next: Question[], res: LeetCodeSyncResult) => {
-    if (res.profile) {
-      setProfile(res.profile);
-      saveCachedProfile(res.profile);
-    }
-    if (res.added > 0 || res.updated > 0) {
-      commitQuestions(next, `Synced: +${res.added} new, ${res.updated} updated`);
+    if (existingId) {
+      setQuestions((prev) =>
+        prev.map((q) =>
+          q.id === existingId
+            ? {
+                ...q,
+                frontendId: data.frontendId,
+                title: data.title,
+                slug: data.slug,
+                url: data.url,
+                difficulty: data.difficulty,
+                status: data.status,
+                topics: data.topics,
+                patterns: data.patterns,
+                timeComplexity: data.timeComplexity || undefined,
+                spaceComplexity: data.spaceComplexity || undefined,
+                language: data.language || undefined,
+                notes: data.notes || undefined,
+                code: data.code || undefined,
+                confidence: data.confidence,
+                solvedAt: solvedIso,
+                starred: data.starred,
+              }
+            : q
+        )
+      );
+      notify('success', 'Question updated', data.title);
     } else {
-      showToast('Already up to date with LeetCode!', 'info');
+      const next: Question = {
+        id: `manual-${data.slug}-${Date.now()}`,
+        frontendId: data.frontendId,
+        title: data.title,
+        slug: data.slug,
+        url: data.url,
+        difficulty: data.difficulty,
+        status: data.status,
+        topics: data.topics,
+        patterns: data.patterns,
+        timeComplexity: data.timeComplexity || undefined,
+        spaceComplexity: data.spaceComplexity || undefined,
+        language: data.language || undefined,
+        notes: data.notes || undefined,
+        code: data.code || undefined,
+        confidence: data.confidence,
+        solvedAt: solvedIso,
+        source: 'manual',
+        starred: data.starred,
+      };
+      setQuestions((prev) => [next, ...prev]);
+      notify('success', 'Question added', data.title);
     }
   };
 
-  const handleImportQuestions = (items: Question[], mode: 'merge' | 'replace' = 'merge') => {
-    const next = mode === 'replace' ? items : mergeQuestions(questions, items);
-    commitQuestions(next, `Imported ${items.length} question(s) (${next.length} total)`);
+  const handleUpdateQuestion = (id: string, patch: Partial<Question>) => {
+    setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, ...patch } : q)));
   };
 
-  const updateFilter = (patch: Partial<FilterState>) => setFilters((prev) => ({ ...prev, ...patch }));
+  const handleToggleStar = (id: string) => {
+    setQuestions((prev) =>
+      prev.map((q) => (q.id === id ? { ...q, starred: !q.starred } : q))
+    );
+  };
 
-  const jumpToFilter = (patch: { difficulty?: Difficulty; topic?: string; pattern?: string }) => {
-    setFilters({
-      ...DEFAULT_FILTERS,
-      difficulty: patch.difficulty ?? 'All',
-      topic: patch.topic ?? 'All',
-      pattern: patch.pattern ?? 'All',
-    });
+  const handleCycleStatus = (id: string) => {
+    setQuestions((prev) =>
+      prev.map((q) => (q.id === id ? { ...q, status: STATUS_CYCLE[q.status] } : q))
+    );
+  };
+
+  const handleConfirmDelete = () => {
+    if (!pendingDelete) return;
+    setQuestions((prev) => prev.filter((q) => q.id !== pendingDelete.id));
+    if (selectedQuestionId === pendingDelete.id) {
+      setSelectedQuestionId(null);
+    }
+    notify('info', 'Question deleted', pendingDelete.title);
+    setPendingDelete(null);
+  };
+
+  const handleJumpToTopic = (topic: string) => {
+    setFilters((prev) => ({
+      ...INITIAL_FILTERS,
+      sortBy: prev.sortBy,
+      sortDir: prev.sortDir,
+      topics: [topic],
+    }));
     setActiveView('questions');
+  };
+
+  const handleJumpToPattern = (pattern: string) => {
+    setFilters((prev) => ({
+      ...INITIAL_FILTERS,
+      sortBy: prev.sortBy,
+      sortDir: prev.sortDir,
+      patterns: [pattern],
+    }));
+    setActiveView('questions');
+  };
+
+  const handleSyncComplete = (nextProfile: LeetCodeUserProfile, synced: Question[]) => {
+    const result = mergeSyncedQuestions(questions, synced);
+    setProfile(nextProfile);
+    setQuestions(result.merged);
+    return { added: result.added, updated: result.updated };
+  };
+
+  const handleBulkAdd = (items: Question[]) => {
+    const result = mergeSyncedQuestions(questions, items);
+    setQuestions(result.merged);
+    return { added: result.added, updated: result.updated };
+  };
+
+  const handleClearAll = () => {
+    setQuestions([]);
+    setSelectedQuestionId(null);
+    notify('info', 'Library cleared', 'All local questions have been removed.');
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      <Header
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Navbar
         activeView={activeView}
-        onChangeView={(view) => {
+        onChangeView={setActiveView}
+        totalQuestions={questions.length}
+        profile={profile}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onAddQuestion={() => {
           setEditingQuestion(null);
-          setActiveView(view);
-        }}
-        totalCount={questions.length}
-        dueCount={dueCount}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        gistConnected={isGistConnected(gistConfig)}
-        syncState={syncState}
-        onOpenLcSync={() => setLcSyncOpen(true)}
-        onOpenGist={() => setGistOpen(true)}
-        onOpenData={() => setDataOpen(true)}
-        onOpenRandom={() => setRandomOpen(true)}
-        onAddNew={() => {
-          setEditingQuestion(null);
-          setActiveView('form');
+          setFormOpen(true);
         }}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
         {activeView === 'questions' && (
           <>
-            {/* Overview KPI Strip */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {/* Compact KPI row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard
-                label="Solved"
-                value={solvedCount}
-                subtext={`of ${questions.length}`}
-                icon={<CheckCircle2 className="w-5 h-5" />}
-                accentClass="bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
-                onClick={() => updateFilter({ status: filters.status === 'Solved' ? 'All' : 'Solved' })}
-              />
-              <StatCard
-                label="Easy / Med / Hard"
-                value={`${easyCount} / ${mediumCount} / ${hardCount}`}
-                icon={<Target className="w-5 h-5" />}
-                accentClass="bg-indigo-500/12 text-indigo-600 dark:text-indigo-400"
-                onClick={() => setActiveView('analytics')}
-              />
-              <StatCard
-                label="Patterns Tagged"
-                value={allPatterns.length}
-                subtext={`${allTopics.length} topics`}
-                icon={<Flame className="w-5 h-5" />}
-                accentClass="bg-violet-500/12 text-violet-600 dark:text-violet-400"
-                onClick={() => setActiveView('analytics')}
-              />
-              <StatCard
-                label="Due for Review"
-                value={dueCount}
-                icon={<Clock className="w-5 h-5" />}
-                accentClass={
-                  dueCount > 0
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-slate-500/12 text-slate-500'
+                label="Questions Tracked"
+                value={stats.total}
+                icon={<CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                subtitle={
+                  profile
+                    ? `${profile.totalSolved} total solved on @${profile.username}`
+                    : 'Stored locally in your browser'
                 }
-                onClick={() => setActiveView('review')}
+                footer={
+                  <StackedProgressBar
+                    total={Math.max(stats.total, 1)}
+                    segments={[
+                      { value: stats.easy, colorClass: 'bg-emerald-500', label: 'Easy' },
+                      { value: stats.medium, colorClass: 'bg-amber-500', label: 'Medium' },
+                      { value: stats.hard, colorClass: 'bg-rose-500', label: 'Hard' },
+                    ]}
+                  />
+                }
+              />
+              <StatCard
+                label="Difficulty Split"
+                value={
+                  <span className="text-xl flex items-baseline gap-2.5">
+                    <span className="text-emerald-500">{stats.easy}E</span>
+                    <span className="text-amber-500">{stats.medium}M</span>
+                    <span className="text-rose-500">{stats.hard}H</span>
+                  </span>
+                }
+                subtitle="Easy, Medium & Hard breakdown"
+                onClick={() => setActiveView('taxonomy')}
+              />
+              <StatCard
+                label="Needs Revision"
+                value={stats.needsRevision}
+                accentClassName={stats.needsRevision > 0 ? 'text-amber-500' : undefined}
+                icon={<RefreshCw className="h-4 w-4 text-amber-500" />}
+                subtitle="Click to filter revision queue"
+                onClick={() =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    statuses: prev.statuses.includes('Needs Revision')
+                      ? prev.statuses.filter((s) => s !== 'Needs Revision')
+                      : ['Needs Revision'],
+                  }))
+                }
+              />
+              <StatCard
+                label="Patterns & Topics"
+                value={`${stats.uniquePatterns} / ${stats.uniqueTopics}`}
+                icon={<Layers className="h-4 w-4 text-[var(--accent-text)]" />}
+                subtitle="Click to inspect mastery breakdown"
+                onClick={() => setActiveView('taxonomy')}
               />
             </div>
 
-            <QuestionFilters
+            <FilterBar
               filters={filters}
-              onChange={updateFilter}
-              onReset={() => setFilters(DEFAULT_FILTERS)}
-              allTopics={allTopics}
-              allPatterns={allPatterns}
-              allCompanies={allCompanies}
-              allSheets={allSheets}
-              matchedCount={filteredQuestions.length}
+              onChange={setFilters}
+              onReset={() => setFilters(INITIAL_FILTERS)}
+              availableTopics={availableTopics}
+              availablePatterns={availablePatterns}
+              filteredCount={filteredQuestions.length}
               totalCount={questions.length}
-              dueCount={dueCount}
+              viewMode={viewMode}
+              onChangeViewMode={setViewMode}
             />
 
-            {questions.length === 0 ? (
+            {filteredQuestions.length === 0 ? (
               <EmptyState
-                icon={<BookOpen className="w-6 h-6" />}
-                title="No LeetCode questions tracked yet"
-                description="Sync directly from your LeetCode account, import a JSON/CSV backup, or add your first problem manually with difficulty, topic, and pattern tags."
+                icon={<SearchX className="h-5 w-5" />}
+                title={questions.length === 0 ? 'No questions yet' : 'No matching questions'}
+                description={
+                  questions.length === 0
+                    ? 'Add your first solved LeetCode problem manually or sync your public LeetCode account to import recent accepted submissions.'
+                    : 'Try clearing some difficulty, topic, pattern, or search filters to see more results.'
+                }
                 action={
-                  <>
-                    <Button
-                      variant="primary"
-                      onClick={() => setLcSyncOpen(true)}
-                      leftIcon={<RefreshCw className="w-4 h-4" />}
-                    >
-                      Sync from LeetCode
+                  questions.length === 0 ? (
+                    <>
+                      <Button
+                        variant="primary"
+                        leftIcon={<Plus className="h-3.5 w-3.5" />}
+                        onClick={() => {
+                          setEditingQuestion(null);
+                          setFormOpen(true);
+                        }}
+                      >
+                        Add Question
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                        onClick={() => setActiveView('sync')}
+                      >
+                        Sync Account
+                      </Button>
+                    </>
+                  ) : (
+                    <Button variant="secondary" onClick={() => setFilters(INITIAL_FILTERS)}>
+                      Clear Filters
                     </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setEditingQuestion(null);
-                        setActiveView('form');
-                      }}
-                      leftIcon={<Plus className="w-4 h-4" />}
-                    >
-                      Add Manually
-                    </Button>
-                  </>
+                  )
                 }
               />
-            ) : filteredQuestions.length === 0 ? (
-              <EmptyState
-                icon={<BookOpen className="w-6 h-6" />}
-                title="No questions match your filters"
-                description="Try clearing your search query or switching difficulty, topic, or pattern filters."
-                action={
-                  <Button variant="outline" onClick={() => setFilters(DEFAULT_FILTERS)}>
-                    Reset Filters
-                  </Button>
+            ) : viewMode === 'table' ? (
+              <QuestionTable
+                questions={filteredQuestions}
+                onSelect={(q) => setSelectedQuestionId(q.id)}
+                onEdit={(q) => {
+                  setEditingQuestion(q);
+                  setFormOpen(true);
+                }}
+                onDelete={(q) => setPendingDelete(q)}
+                onToggleStar={handleToggleStar}
+                onCycleStatus={handleCycleStatus}
+                onClickTopic={(topic) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    topics: prev.topics.includes(topic)
+                      ? prev.topics
+                      : [...prev.topics, topic],
+                  }))
+                }
+                onClickPattern={(pattern) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    patterns: prev.patterns.includes(pattern)
+                      ? prev.patterns
+                      : [...prev.patterns, pattern],
+                  }))
                 }
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {filteredQuestions.map((q) => (
-                  <QuestionCard
-                    key={q.id}
-                    question={q}
-                    onView={setViewingQuestion}
-                    onEdit={(target) => {
-                      setEditingQuestion(target);
-                      setActiveView('form');
-                    }}
-                    onDelete={setDeleteTarget}
-                    onCycleStatus={handleCycleStatus}
-                    onFilterDifficulty={(difficulty) => updateFilter({ difficulty })}
-                    onFilterTopic={(topic) => updateFilter({ topic })}
-                    onFilterPattern={(pattern) => updateFilter({ pattern })}
-                  />
-                ))}
-              </div>
+              <QuestionCardGrid
+                questions={filteredQuestions}
+                onSelect={(q) => setSelectedQuestionId(q.id)}
+                onEdit={(q) => {
+                  setEditingQuestion(q);
+                  setFormOpen(true);
+                }}
+                onDelete={(q) => setPendingDelete(q)}
+                onToggleStar={handleToggleStar}
+                onClickTopic={(topic) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    topics: prev.topics.includes(topic)
+                      ? prev.topics
+                      : [...prev.topics, topic],
+                  }))
+                }
+                onClickPattern={(pattern) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    patterns: prev.patterns.includes(pattern)
+                      ? prev.patterns
+                      : [...prev.patterns, pattern],
+                  }))
+                }
+              />
             )}
           </>
         )}
 
-        {activeView === 'form' && (
-          <QuestionFormView
-            initial={editingQuestion}
-            allTopics={allTopics}
-            allPatterns={allPatterns}
-            onSave={handleSaveQuestion}
-            onCancel={() => {
-              setEditingQuestion(null);
-              setActiveView('questions');
-            }}
+        {activeView === 'taxonomy' && (
+          <TaxonomyView
+            questions={questions}
+            onFilterByPattern={handleJumpToPattern}
+            onFilterByTopic={handleJumpToTopic}
           />
         )}
 
-        {activeView === 'analytics' && (
-          <AnalyticsView questions={questions} profile={profile} onJumpToFilter={jumpToFilter} />
-        )}
-
-        {activeView === 'review' && (
-          <ReviewView questions={questions} onRate={handleRateReview} onView={setViewingQuestion} />
+        {activeView === 'sync' && (
+          <SyncView
+            questions={questions}
+            profile={profile}
+            onSyncComplete={handleSyncComplete}
+            onBulkAddQuestions={handleBulkAdd}
+            onRequestClearAll={() => setConfirmClearAll(true)}
+            onNotify={notify}
+          />
         )}
       </main>
 
-      {/* Modals */}
-      <QuestionDetailModal
-        question={viewingQuestion}
-        onClose={() => setViewingQuestion(null)}
+      <footer className="border-t border-[var(--border-subtle)] py-4 px-4 sm:px-6 text-center text-xs text-[var(--text-muted)]">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <span>LeetTrack &middot; Built with React, TypeScript &amp; Tailwind CSS</span>
+          <div className="flex items-center gap-2">
+            <Badge variant="default">LocalStorage Persistence</Badge>
+            {profile && <Badge variant="success">@{profile.username}</Badge>}
+          </div>
+        </div>
+      </footer>
+
+      <QuestionFormModal
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingQuestion(null);
+        }}
+        editingQuestion={editingQuestion}
+        onSave={handleSaveQuestion}
+        existingTopics={availableTopics.map((t) => t.name)}
+        existingPatterns={availablePatterns.map((p) => p.name)}
+      />
+
+      <QuestionDetailDrawer
+        question={selectedQuestion}
+        onClose={() => setSelectedQuestionId(null)}
         onEdit={(q) => {
           setEditingQuestion(q);
-          setActiveView('form');
+          setFormOpen(true);
         }}
-        onDelete={setDeleteTarget}
-        onRateReview={handleRateReview}
+        onDelete={(q) => setPendingDelete(q)}
+        onUpdate={handleUpdateQuestion}
+        onFilterByTopic={handleJumpToTopic}
+        onFilterByPattern={handleJumpToPattern}
       />
 
-      <LeetCodeSyncModal
-        open={lcSyncOpen}
-        onClose={() => setLcSyncOpen(false)}
-        questions={questions}
-        gistConfig={gistConfig}
-        onSyncedQuestions={handleSyncedQuestions}
-        onImportJsonList={(items) => handleImportQuestions(items, 'merge')}
-      />
-
-      <GistSyncModal
-        open={gistOpen}
-        onClose={() => setGistOpen(false)}
-        config={gistConfig}
-        questions={questions}
-        onSaveConfig={(cfg) => {
-          setGistConfig(cfg);
-          saveGistConfig(cfg);
-        }}
-        onPullSync={pullAndMergeGist}
-        onDisconnect={() => {
-          const empty: GistConfig = { token: '', gistId: '', lastSynced: '' };
-          setGistConfig(empty);
-          saveGistConfig(empty);
-          setSyncState('idle');
-          showToast('Disconnected GitHub Gist sync', 'info');
-        }}
-      />
-
-      <DataModal
-        open={dataOpen}
-        onClose={() => setDataOpen(false)}
-        questions={questions}
-        onImport={handleImportQuestions}
-        onClearAll={() => commitQuestions([], 'Cleared all local questions')}
-      />
-
-      <RandomSpotlightModal
-        open={randomOpen}
-        onClose={() => setRandomOpen(false)}
-        questions={filteredQuestions.length > 0 ? filteredQuestions : questions}
-        onViewQuestion={setViewingQuestion}
-      />
-
-      <ConfirmModal
-        open={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={() => {
-          if (deleteTarget) handleDeleteQuestion(deleteTarget);
-        }}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
         title="Delete question?"
         description={
-          deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.title}"? This action cannot be undone.`
+          pendingDelete
+            ? `Remove "${pendingDelete.title}" from your local library? This cannot be undone.`
             : ''
         }
         confirmLabel="Delete"
+      />
+
+      <ConfirmDialog
+        open={confirmClearAll}
+        onClose={() => setConfirmClearAll(false)}
+        onConfirm={handleClearAll}
+        title="Clear all questions?"
+        description="This permanently removes all questions currently stored in your browser. Consider exporting a JSON backup first."
+        confirmLabel="Clear All"
+      />
+
+      <ToastContainer
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
     </div>
   );
 }
 
-export default function App() {
-  return (
-    <ToastProvider>
-      <LeetTrackApp />
-    </ToastProvider>
-  );
-}
+export default App;

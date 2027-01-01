@@ -1,22 +1,30 @@
-import type { ReactNode } from 'react';
-import { Card } from './Card';
+import React from 'react';
+import { cn } from '@/lib/utils';
 
-interface EmptyStateProps {
-  icon: ReactNode;
+export interface EmptyStateProps {
+  icon: React.ReactNode;
   title: string;
   description: string;
-  action?: ReactNode;
+  action?: React.ReactNode;
+  className?: string;
 }
 
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <Card padding="lg" className="text-center py-14">
-      <div className="w-12 h-12 rounded-2xl bg-indigo-500/12 text-indigo-500 mx-auto mb-3 flex items-center justify-center">
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center text-center py-12 px-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/50',
+        className
+      )}
+    >
+      <div className="h-11 w-11 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] mb-3">
         {icon}
       </div>
-      <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{title}</h3>
-      <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">{description}</p>
-      {action && <div className="flex items-center justify-center gap-2 flex-wrap">{action}</div>}
-    </Card>
+      <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+      <p className="text-xs text-[var(--text-muted)] max-w-sm mt-1 leading-relaxed">
+        {description}
+      </p>
+      {action && <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{action}</div>}
+    </div>
   );
 }

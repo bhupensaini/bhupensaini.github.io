@@ -1,75 +1,102 @@
-import type { ReactNode } from 'react';
+import React from 'react';
 import { X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import type { Difficulty } from '@/types/question';
 
 export type BadgeVariant =
+  | 'default'
   | 'easy'
   | 'medium'
   | 'hard'
   | 'topic'
   | 'pattern'
-  | 'company'
-  | 'sheet'
-  | 'solved'
-  | 'attempted'
-  | 'revisit'
-  | 'due'
-  | 'overdue'
-  | 'neutral';
+  | 'success'
+  | 'warning'
+  | 'info'
+  | 'danger';
 
-interface BadgeProps {
+export type BadgeSize = 'sm' | 'md';
+
+export interface BadgeProps {
+  children: React.ReactNode;
   variant?: BadgeVariant;
-  children: ReactNode;
-  icon?: ReactNode;
+  size?: BadgeSize;
+  dot?: boolean;
+  active?: boolean;
+  icon?: React.ReactNode;
   onClick?: () => void;
   onRemove?: () => void;
-  active?: boolean;
   className?: string;
   title?: string;
 }
 
-const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  easy: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-  medium: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25',
-  hard: 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25',
-  topic: 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
-  pattern: 'bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25',
-  company: 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
-  sheet: 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
-  solved: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-  attempted: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
-  revisit: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25',
-  due: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
-  overdue: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
-  neutral: 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20',
+const variantClasses: Record<BadgeVariant, string> = {
+  default:
+    'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+  easy: 'bg-[var(--easy-bg)] text-[var(--easy-text)] border-[var(--easy-border)]',
+  medium:
+    'bg-[var(--medium-bg)] text-[var(--medium-text)] border-[var(--medium-border)]',
+  hard: 'bg-[var(--hard-bg)] text-[var(--hard-text)] border-[var(--hard-border)]',
+  topic: 'bg-[var(--topic-bg)] text-[var(--topic-text)] border-[var(--topic-border)]',
+  pattern:
+    'bg-[var(--pattern-bg)] text-[var(--pattern-text)] border-[var(--pattern-border)]',
+  success: 'bg-[var(--easy-bg)] text-[var(--easy-text)] border-[var(--easy-border)]',
+  warning:
+    'bg-[var(--medium-bg)] text-[var(--medium-text)] border-[var(--medium-border)]',
+  info: 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--pattern-border)]',
+  danger: 'bg-[var(--hard-bg)] text-[var(--hard-text)] border-[var(--hard-border)]',
 };
 
+const dotColors: Record<BadgeVariant, string> = {
+  default: 'bg-slate-400',
+  easy: 'bg-emerald-500',
+  medium: 'bg-amber-500',
+  hard: 'bg-rose-500',
+  topic: 'bg-slate-400',
+  pattern: 'bg-indigo-400',
+  success: 'bg-emerald-500',
+  warning: 'bg-amber-500',
+  info: 'bg-indigo-500',
+  danger: 'bg-rose-500',
+};
+
+export function difficultyToBadgeVariant(difficulty: Difficulty): BadgeVariant {
+  if (difficulty === 'Easy') return 'easy';
+  if (difficulty === 'Medium') return 'medium';
+  return 'hard';
+}
+
 export function Badge({
-  variant = 'neutral',
   children,
+  variant = 'default',
+  size = 'sm',
+  dot = false,
+  active = false,
   icon,
   onClick,
   onRemove,
-  active = false,
-  className = '',
+  className,
   title,
 }: BadgeProps) {
-  const interactive = Boolean(onClick);
-  const base = `inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border transition-all ${VARIANT_CLASSES[variant]} ${
-    interactive ? 'cursor-pointer hover:brightness-95 dark:hover:brightness-110' : ''
-  } ${active ? 'ring-2 ring-indigo-500/50' : ''} ${className}`;
-
-  if (onClick && !onRemove) {
-    return (
-      <button type="button" onClick={onClick} title={title} className={base}>
-        {icon}
-        <span>{children}</span>
-      </button>
-    );
-  }
+  const interactive = Boolean(onClick) && !onRemove;
+  const Component = interactive ? 'button' : 'span';
 
   return (
-    <span title={title} className={base} onClick={onClick}>
-      {icon}
+    <Component
+      type={interactive ? 'button' : undefined}
+      onClick={onClick}
+      title={title}
+      className={cn(
+        'inline-flex items-center gap-1.5 border font-medium rounded-md whitespace-nowrap transition-all duration-150',
+        size === 'sm' ? 'px-2 py-0.5 text-[11px] leading-4' : 'px-2.5 py-1 text-xs leading-4',
+        variantClasses[variant],
+        interactive && 'cursor-pointer hover:brightness-110 active:scale-[0.98]',
+        active && 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-canvas)]',
+        className
+      )}
+    >
+      {dot && <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', dotColors[variant])} />}
+      {icon && <span className="shrink-0 inline-flex items-center">{icon}</span>}
       <span>{children}</span>
       {onRemove && (
         <button
@@ -79,23 +106,11 @@ export function Badge({
             onRemove();
           }}
           aria-label="Remove tag"
-          className="ml-0.5 hover:opacity-70 cursor-pointer"
+          className="ml-0.5 -mr-0.5 rounded hover:bg-black/15 dark:hover:bg-white/15 p-0.5 transition-colors cursor-pointer"
         >
-          <X className="w-3 h-3" />
+          <X className="h-3 w-3" />
         </button>
       )}
-    </span>
+    </Component>
   );
-}
-
-export function difficultyToBadgeVariant(difficulty: string): BadgeVariant {
-  if (difficulty === 'Easy') return 'easy';
-  if (difficulty === 'Hard') return 'hard';
-  return 'medium';
-}
-
-export function statusToBadgeVariant(status: string): BadgeVariant {
-  if (status === 'Solved') return 'solved';
-  if (status === 'To Revisit') return 'revisit';
-  return 'attempted';
 }

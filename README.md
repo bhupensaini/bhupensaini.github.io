@@ -1,32 +1,48 @@
 # LeetTrack
 
-A React + TypeScript + Tailwind CSS tracker for LeetCode problems with **Difficulty**, **Topic**, and **Pattern** tags, **LeetCode account sync**, **SM-2 spaced repetition review**, **analytics**, and optional **private GitHub Gist sync**.
+A React + TypeScript + Tailwind CSS tracker for LeetCode problems you have solved. Tag every problem by **difficulty**, **topics**, and **DSA patterns**, sync recent accepted submissions directly from a public LeetCode account, and manage your library with reusable UI components.
 
 ## Features
 
-- **Tagging by Difficulty, Topics & Patterns**: Filter and organize every question by `Easy` / `Medium` / `Hard`, CS domains & data structures (**Topics**), and algorithmic techniques (**Patterns**). Includes automatic pattern detection from LeetCode topics and problem titles.
-- **LeetCode Account Sync**:
-  - **Quick Sync**: Fetch recent accepted submissions and account totals by username via public LeetCode proxies (`alfa-leetcode-api` → `faisalshohag` fallback, or a custom URL), with optional topic & difficulty enrichment.
-  - **Full History Bookmarklet**: Run directly on `leetcode.com` while logged in to fetch *all* solved problems with official `topicTags` and difficulty via GraphQL.
-  - **Paste / Import JSON & CSV**: Merge backups or bookmarklet exports cleanly without duplicates.
-- **Reusable Common UI Library**: Built on composable primitives under `src/components/ui/` (`Button`, `Badge`, `Card`, `Input`, `TextArea`, `Select`, `SearchInput`, `TagInput`, `Modal`, `ConfirmModal`, `Tabs`, `StatCard`, `EmptyState`, `ProgressBar`, `Toast`).
-- **Spaced Repetition (SM-2) & Practice Timer**: Track review intervals (`Again` / `Hard` / `Good` / `Easy`) and pick random problems with a stopwatch.
-- **Analytics**: Difficulty bars, top Topics, top Patterns, and 28-day activity heatmap.
-- **Backwards-Compatible Storage**: Preserves `localStorage` keys (`leettrack_questions_v1`) and private GitHub Gist format (`leettrack-questions.json`) from the original single-file LeetTrack app.
+- **Reusable Common UI Library (`src/components/ui/`)** — `Button`, `Badge`, `Card` (with `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Input`, `Select`, `Textarea`, `Modal`, `Drawer`, `EmptyState`, `StatCard`, `ProgressBar`, `StackedProgressBar`, `Tabs`, `TagInput`, `ConfirmDialog`, and `ToastContainer`.
+- **Three-Layer Tagging** — Organize questions by **Difficulty** (`Easy`, `Medium`, `Hard`), **Topics** (e.g., `Array`, `Hash Table`, `Sliding Window`, `Graph`), and **Patterns** (e.g., `Two Pointers`, `Monotonic Stack`, `LRU / Data Structure Design`, `1D/2D Dynamic Programming`).
+- **LeetCode Account Sync** — Enter a public LeetCode username to fetch solved counts and recent accepted submissions. Requests route through Vite's `/api/leetcode` proxy to `https://leetcode.com/graphql` (avoiding CORS during local dev/preview), with a fallback to the public `alfa-leetcode-api` endpoint when the proxy is unavailable. Existing notes, code snippets, confidence scores, and custom tags are preserved on merge.
+- **Auto-fill & Bulk Import** — Paste a single LeetCode URL/slug inside **Add Question** to auto-fetch metadata, or bulk-import older problems beyond LeetCode's public 20-submission cap.
+- **Patterns & Topics Analytics** — Inspect solved counts, Easy/Medium/Hard distributions, revision counts, and average confidence per pattern or topic. Click any card to filter the questions list.
+- **Persistence & Backup** — Automatic `localStorage` persistence with JSON/CSV export and JSON import.
 
-## Development
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── ui/                 # Common reusable UI primitives
+│   ├── layout/Navbar.tsx   # Top navigation & theme toggle
+│   ├── questions/          # FilterBar, Table, CardGrid, FormModal, DetailDrawer
+│   ├── taxonomy/           # Patterns & Topics analytics view
+│   └── sync/               # LeetCode sync, bulk import & backup view
+├── data/
+│   ├── taxonomy.ts         # Curated topics, patterns & inference rules
+│   └── sampleQuestions.ts  # Starter sample dataset
+├── services/
+│   ├── leetcodeSync.ts     # GraphQL proxy client, fallback API & merge logic
+│   └── storage.ts          # localStorage & JSON/CSV helpers
+├── lib/utils.ts            # Classname, slug, date & download helpers
+└── types/question.ts       # Shared TypeScript interfaces
+```
+
+## Getting Started
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build
+Build for production:
 
 ```bash
 npm run build
+npm run preview
 ```
 
-## GitHub Pages Deployment
-
-This repo includes `.github/workflows/deploy.yml` to automatically build and deploy `dist/` to GitHub Pages on push to `main`. In repository **Settings → Pages**, set **Source** to **GitHub Actions**.
+> **Note:** LeetCode's unauthenticated public GraphQL endpoint returns a user's 20 most recent accepted submissions. Use **Bulk Import by URL or Slug** or **JSON Import** in the **Sync** view to bring in older solved problems.

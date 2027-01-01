@@ -1,61 +1,81 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'success';
-export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
 }
 
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 border border-indigo-600',
+    'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] border border-transparent shadow-sm',
   secondary:
-    'bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-700',
+    'bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]',
   outline:
-    'bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700',
+    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]',
   ghost:
-    'bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent',
+    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-transparent',
   danger:
-    'bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-500/20 border border-rose-600',
-  success:
-    'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 border border-emerald-600',
+    'bg-rose-600 text-white hover:bg-rose-700 border border-transparent shadow-sm',
 };
 
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'text-xs px-2.5 py-1 rounded-lg gap-1',
-  sm: 'text-xs px-3 py-1.5 rounded-lg gap-1.5',
-  md: 'text-sm px-3.5 py-2 rounded-xl gap-2',
-  lg: 'text-sm px-5 py-2.5 rounded-xl gap-2',
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg',
+  md: 'h-9 px-3.5 text-sm gap-2 rounded-lg',
+  lg: 'h-10 px-4 text-sm gap-2 rounded-xl',
+  icon: 'h-8 w-8 p-0 rounded-lg shrink-0',
 };
 
-export function Button({
-  variant = 'secondary',
-  size = 'md',
-  loading = false,
-  leftIcon,
-  rightIcon,
-  className = '',
-  disabled,
-  children,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
-  return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-medium transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500/40 whitespace-nowrap ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
-      {...rest}
-    >
-      {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : leftIcon}
-      {children}
-      {!loading && rightIcon}
-    </button>
-  );
-}
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant = 'secondary',
+      size = 'md',
+      loading = false,
+      disabled,
+      leftIcon,
+      rightIcon,
+      children,
+      type = 'button',
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        disabled={disabled || loading}
+        className={cn(
+          'inline-flex items-center justify-center font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap select-none',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-canvas)]',
+          'disabled:opacity-50 disabled:pointer-events-none',
+          variantClasses[variant],
+          sizeClasses[size],
+          className
+        )}
+        {...props}
+      >
+        {loading ? (
+          <Loader2 className={cn('animate-spin shrink-0', size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4')} />
+        ) : (
+          leftIcon && <span className="shrink-0 inline-flex items-center">{leftIcon}</span>
+        )}
+        {children}
+        {!loading && rightIcon && (
+          <span className="shrink-0 inline-flex items-center">{rightIcon}</span>
+        )}
+      </button>
+    );
+  }
+);
+
+Button.displayName = 'Button';

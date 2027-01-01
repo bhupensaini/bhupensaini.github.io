@@ -1,49 +1,113 @@
-import type { ReactNode } from 'react';
+import React from 'react';
+import { cn } from '@/lib/utils';
 
-export interface TabItem<T extends string = string> {
-  id: T;
+export interface TabOption<T extends string = string> {
+  value: T;
   label: string;
-  icon?: ReactNode;
+  icon?: React.ReactNode;
   badge?: number | string;
 }
 
-interface TabsProps<T extends string> {
-  items: TabItem<T>[];
-  activeId: T;
-  onChange: (id: T) => void;
-  fullWidth?: boolean;
+export interface TabsProps<T extends string = string> {
+  options: TabOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  variant?: 'segmented' | 'underline';
+  size?: 'sm' | 'md';
   className?: string;
 }
 
-export function Tabs<T extends string>({ items, activeId, onChange, fullWidth = false, className = '' }: TabsProps<T>) {
+export function Tabs<T extends string = string>({
+  options,
+  value,
+  onChange,
+  variant = 'segmented',
+  size = 'md',
+  className,
+}: TabsProps<T>) {
+  if (variant === 'underline') {
+    return (
+      <div
+        className={cn(
+          'flex items-center gap-1 border-b border-[var(--border-subtle)] overflow-x-auto',
+          className
+        )}
+        role="tablist"
+      >
+        {options.map((opt) => {
+          const active = opt.value === value;
+          return (
+            <button
+              key={opt.value}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => onChange(opt.value)}
+              className={cn(
+                'inline-flex items-center gap-2 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer',
+                active
+                  ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+              )}
+            >
+              {opt.icon}
+              <span>{opt.label}</span>
+              {opt.badge !== undefined && (
+                <span
+                  className={cn(
+                    'text-[11px] font-mono px-1.5 py-0.5 rounded-full',
+                    active
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
+                  )}
+                >
+                  {opt.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`inline-flex ${fullWidth ? 'w-full' : ''} p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 gap-1 ${className}`}
+      className={cn(
+        'inline-flex items-center p-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] gap-0.5',
+        className
+      )}
+      role="tablist"
     >
-      {items.map((item) => {
-        const active = item.id === activeId;
+      {options.map((opt) => {
+        const active = opt.value === value;
         return (
           <button
-            key={item.id}
+            key={opt.value}
+            role="tab"
             type="button"
-            onClick={() => onChange(item.id)}
-            className={`${fullWidth ? 'flex-1' : ''} inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            aria-selected={active}
+            onClick={() => onChange(opt.value)}
+            className={cn(
+              'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-all duration-150 whitespace-nowrap cursor-pointer',
+              size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs sm:text-sm',
               active
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm border border-[var(--border-subtle)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent'
+            )}
           >
-            {item.icon}
-            <span>{item.label}</span>
-            {item.badge !== undefined && item.badge !== '' && (
+            {opt.icon}
+            <span>{opt.label}</span>
+            {opt.badge !== undefined && (
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                className={cn(
+                  'text-[10px] font-mono px-1.5 rounded-full',
                   active
-                    ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                }`}
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                    : 'bg-[var(--bg-canvas)] text-[var(--text-muted)]'
+                )}
               >
-                {item.badge}
+                {opt.badge}
               </span>
             )}
           </button>

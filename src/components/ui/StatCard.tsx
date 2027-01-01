@@ -1,44 +1,55 @@
-import type { ReactNode } from 'react';
+import React from 'react';
+import { cn } from '@/lib/utils';
 import { Card } from './Card';
 
-interface StatCardProps {
+export interface StatCardProps {
   label: string;
-  value: string | number;
-  subtext?: string;
-  icon?: ReactNode;
-  accentClass?: string;
+  value: React.ReactNode;
+  subtitle?: React.ReactNode;
+  icon?: React.ReactNode;
+  footer?: React.ReactNode;
+  accentClassName?: string;
   onClick?: () => void;
+  className?: string;
 }
 
 export function StatCard({
   label,
   value,
-  subtext,
+  subtitle,
   icon,
-  accentClass = 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/12',
+  footer,
+  accentClassName,
   onClick,
+  className,
 }: StatCardProps) {
   return (
     <Card
-      padding="sm"
-      hover={Boolean(onClick)}
+      padding="md"
+      interactive={Boolean(onClick)}
       onClick={onClick}
-      className={`flex items-center gap-3 ${onClick ? 'cursor-pointer' : ''}`}
+      className={cn('flex flex-col justify-between gap-2', className)}
     >
-      {icon && (
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${accentClass}`}>
-          {icon}
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-xs font-medium text-[var(--text-muted)]">{label}</p>
+          <p
+            className={cn(
+              'text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-1 font-mono',
+              accentClassName
+            )}
+          >
+            {value}
+          </p>
         </div>
-      )}
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 truncate">
-          {label}
-        </p>
-        <div className="flex items-baseline gap-2">
-          <span className="text-xl font-bold text-slate-900 dark:text-white tabular-nums">{value}</span>
-          {subtext && <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{subtext}</span>}
-        </div>
+        {icon && (
+          <div className="h-8 w-8 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] shrink-0">
+            {icon}
+          </div>
+        )}
       </div>
+      {subtitle && <div className="text-xs text-[var(--text-muted)]">{subtitle}</div>}
+      {footer && <div className="pt-1">{footer}</div>}
     </Card>
   );
 }

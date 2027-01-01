@@ -1,100 +1,148 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Badge, type BadgeVariant } from './Badge';
 
-interface TagInputProps {
-  label: string;
+export interface TagInputProps {
+  label?: string;
+  hint?: string;
   values: string[];
   onChange: (next: string[]) => void;
   suggestions?: string[];
-  variant?: BadgeVariant;
   placeholder?: string;
-  helperText?: string;
-  headerAction?: ReactNode;
+  badgeVariant?: BadgeVariant;
+  maxSuggestions?: number;
 }
 
 export function TagInput({
   label,
+  hint,
   values,
   onChange,
   suggestions = [],
-  variant = 'topic',
-  placeholder = 'Type & press Enter...',
-  helperText,
-  headerAction,
+  placeholder = 'Add tag and press Enter...',
+  badgeVariant = 'topic',
+  maxSuggestions = 8,
 }: TagInputProps) {
-  const [draft, setDraft] = useState('');
+  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const normalizedValues = useMemo(
+    () => new Set(values.map((v) => v.toLowerCase())),
+    [values]
+  );
+
+  const filteredSuggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return suggestions
+      .filter((s) => !normalizedValues.has(s.toLowerCase()))
+      .filter((s) => !q || s.toLowerCase().includes(q))
+      .slice(0, maxSuggestions);
+  }, [suggestions, normalizedValues, query, maxSuggestions]);
 
   const addTag = (raw: string) => {
     const cleaned = raw.trim();
     if (!cleaned) return;
-    if (values.some((v) => v.toLowerCase() === cleaned.toLowerCase())) {
-      setDraft('');
+    if (normalizedValues.has(cleaned.toLowerCase())) {
+      setQuery('');
       return;
     }
     onChange([...values, cleaned]);
-    setDraft('');
+    setQuery('');
   };
 
-  const removeTag = (target: string) => {
-    onChange(values.filter((v) => v !== target));
+  const removeTag = (tag: string) => {
+    onChange(values.filter((v) => v !== tag));
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault();
-      addTag(draft);
-    } else if (e.key === 'Backspace' && !draft && values.length > 0) {
+      if (query.trim()) {
+        addTag(query);
+      } else if (filteredSuggestions[0]) {
+        addTag(filteredSuggestions[0]);
+      }
+    } else if (e.key === 'Backspace' && !query && values.length > 0) {
       onChange(values.slice(0, -1));
     }
   };
 
-  const unusedSuggestions = suggestions.filter(
-    (s) => !values.some((v) => v.toLowerCase() === s.toLowerCase()),
-  );
-
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</label>
-        {headerAction}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-700/80 focus-within:ring-2 focus-within:ring-indigo-500/40 focus-within:border-indigo-500 transition-colors min-h-[42px]">
-        {values.map((tag) => (
-          <Badge key={tag} variant={variant} onRemove={() => removeTag(tag)}>
-            {tag}
-          </Badge>
-        ))}
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={() => {
-            if (draft.trim()) addTag(draft);
-          }}
-          placeholder={values.length === 0 ? placeholder : 'Add more...'}
-          className="flex-1 min-w-[120px] bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none px-1 py-0.5"
-        />
-      </div>
-
-      {helperText && <p className="text-[11px] text-slate-500 dark:text-slate-400">{helperText}</p>}
-
-      {unusedSuggestions.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {unusedSuggestions.slice(0, 14).map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => addTag(s)}
-              className="inline-flex items-center gap-0.5 text-[11px] px-2 py-0.5 rounded-full border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors cursor-pointer"
-            >
-              <Plus className="w-2.5 h-2.5" />
-              {s}
-            </button>
-          ))}
-        </div>
+    <div className="w-full">
+      {label && (
+        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+          {label}
+        </label>
       )}
+      <div className="relative">
+        <div
+          onClick={() => inputRef.current?.focus()}
+          className={cn(
+            'min-h-[38px] w-full rounded-lg bg-[var(--bg-canvas)] border px-2 py-1.5 flex flex-wrap items-center gap-1.5 cursor-text transition-colors',
+            focused
+              ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/20'
+              : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+          )}
+        >
+          {values.map((tag) => (
+            <Badge
+              key={tag}
+              variant={badgeVariant}
+              size="sm"
+              onRemove={() => removeTag(tag)}
+            >
+              {tag}
+            </Badge>
+          ))}
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              window.setTimeout(() => setFocused(false), 140);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={values.length === 0 ? placeholder : 'Add more...'}
+            className="flex-1 min-w-[120px] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none px-1 py-0.5"
+          />
+        </div>
+
+        {focused && (filteredSuggestions.length > 0 || query.trim()) && (
+          <div className="absolute left-0 right-0 mt-1 z-30 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-xl p-1.5 flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+            {query.trim() && !normalizedValues.has(query.trim().toLowerCase()) && (
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  addTag(query);
+                }}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--pattern-border)] cursor-pointer"
+              >
+                <Plus className="h-3 w-3" />
+                Add &ldquo;{query.trim()}&rdquo;
+              </button>
+            )}
+            {filteredSuggestions.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  addTag(item);
+                }}
+                className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] cursor-pointer transition-colors"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {hint && <p className="mt-1 text-xs text-[var(--text-muted)]">{hint}</p>}
     </div>
   );
 }
