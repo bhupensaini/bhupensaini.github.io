@@ -108,3 +108,33 @@
     background: var(--text-muted);
   }
 }
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardFlipIn {
+  from {
+    opacity: 0.4;
+    transform: scale(0.985) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.view-enter {
+  animation: viewEnter 180ms ease-out;
+}
+
+.card-flip-in {
+  animation: cardFlipIn 180ms ease-out;
+}

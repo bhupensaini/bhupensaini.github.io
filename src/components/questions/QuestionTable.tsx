@@ -62,8 +62,8 @@ export function QuestionTable({
     <Card padding="none" className="overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <thead className="sticky top-0 z-10 backdrop-blur-md">
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               <th className="py-2.5 pl-3 pr-1 w-10 text-center">St</th>
               <th className="py-2.5 px-2.5 min-w-[180px]">Problem</th>
               <th className="py-2.5 px-2 w-24">Difficulty</th>
@@ -79,7 +79,7 @@ export function QuestionTable({
               <tr
                 key={q.id}
                 onClick={() => onSelect(q)}
-                className="group hover:bg-[var(--bg-hover)]/65 transition-colors cursor-pointer"
+                className="group border-l-2 border-l-transparent hover:border-l-[var(--accent)] hover:bg-[var(--bg-hover)]/65 transition-all cursor-pointer"
               >
                 <td
                   className="py-3 pl-3 pr-1 text-center"
@@ -118,12 +118,20 @@ export function QuestionTable({
                     </a>
                   </div>
                   {(q.timeComplexity || q.language || q.source === 'leetcode') && (
-                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--text-muted)] font-mono truncate">
-                      {q.timeComplexity && <span>T: {q.timeComplexity}</span>}
-                      {q.spaceComplexity && <span>S: {q.spaceComplexity}</span>}
-                      {q.language && <span className="font-sans">{q.language}</span>}
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-[var(--text-muted)]">
+                      {q.timeComplexity && (
+                        <span className="font-mono px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                          T: {q.timeComplexity}
+                        </span>
+                      )}
+                      {q.spaceComplexity && (
+                        <span className="font-mono px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                          S: {q.spaceComplexity}
+                        </span>
+                      )}
+                      {q.language && <span>{q.language}</span>}
                       {q.source === 'leetcode' && (
-                        <span className="font-sans text-emerald-500">Synced</span>
+                        <span className="text-emerald-500">Synced</span>
                       )}
                     </div>
                   )}
@@ -137,7 +145,7 @@ export function QuestionTable({
                   <div className="flex flex-wrap gap-1">
                     {q.patterns.length > 0 ? (
                       q.patterns.slice(0, 2).map((p) => (
-                        <Badge key={p} variant="pattern" onClick={() => onClickPattern(p)}>
+                        <Badge key={p} variant="pattern" dot onClick={() => onClickPattern(p)}>
                           {p}
                         </Badge>
                       ))

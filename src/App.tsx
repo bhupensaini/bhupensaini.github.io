@@ -9,10 +9,10 @@ import {
 import {
   Badge,
   Button,
+  Card,
   ConfirmDialog,
   EmptyState,
   StackedProgressBar,
-  StatCard,
   ToastContainer,
 } from '@/components/ui';
 import { Navbar } from '@/components/layout/Navbar';
@@ -352,21 +352,20 @@ export function App() {
         }}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
         {activeView === 'questions' && (
-          <>
-            {/* Compact KPI row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard
-                label="Questions Tracked"
-                value={stats.total}
-                icon={<CheckCircle2 className="h-4 w-4 text-emerald-500" />}
-                subtitle={
-                  profile
-                    ? `${profile.totalSolved} total solved on @${profile.username}`
-                    : 'Stored locally in your browser'
-                }
-                footer={
+          <div key="questions" className="view-enter space-y-4">
+            {/* Compact summary strip */}
+            <Card padding="sm" className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-center gap-4 min-w-0 flex-1">
+                <div className="flex items-center gap-2 shrink-0">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="font-mono text-lg font-semibold text-[var(--text-primary)]">
+                    {stats.total}
+                  </span>
+                  <span className="text-xs text-[var(--text-muted)]">tracked</span>
+                </div>
+                <div className="hidden sm:block flex-1 max-w-xs">
                   <StackedProgressBar
                     total={Math.max(stats.total, 1)}
                     segments={[
@@ -375,43 +374,49 @@ export function App() {
                       { value: stats.hard, colorClass: 'bg-rose-500', label: 'Hard' },
                     ]}
                   />
-                }
-              />
-              <StatCard
-                label="Difficulty Split"
-                value={
-                  <span className="text-xl flex items-baseline gap-2.5">
-                    <span className="text-emerald-500">{stats.easy}E</span>
-                    <span className="text-amber-500">{stats.medium}M</span>
-                    <span className="text-rose-500">{stats.hard}H</span>
+                </div>
+                <div className="flex items-center gap-2.5 font-mono text-xs font-medium shrink-0">
+                  <span className="text-emerald-500">{stats.easy}E</span>
+                  <span className="text-amber-500">{stats.medium}M</span>
+                  <span className="text-rose-500">{stats.hard}H</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      statuses: prev.statuses.includes('Needs Revision')
+                        ? prev.statuses.filter((s) => s !== 'Needs Revision')
+                        : ['Needs Revision'],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-amber-500/40 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="h-3 w-3 text-amber-500" />
+                  <span className="font-mono font-semibold text-amber-500">{stats.needsRevision}</span>
+                  <span>revision</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveView('taxonomy')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--accent)]/40 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <Layers className="h-3 w-3 text-[var(--accent-text)]" />
+                  <span className="font-mono font-semibold text-[var(--text-primary)]">
+                    {stats.uniquePatterns}
                   </span>
-                }
-                subtitle="Easy, Medium & Hard breakdown"
-                onClick={() => setActiveView('taxonomy')}
-              />
-              <StatCard
-                label="Needs Revision"
-                value={stats.needsRevision}
-                accentClassName={stats.needsRevision > 0 ? 'text-amber-500' : undefined}
-                icon={<RefreshCw className="h-4 w-4 text-amber-500" />}
-                subtitle="Click to filter revision queue"
-                onClick={() =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    statuses: prev.statuses.includes('Needs Revision')
-                      ? prev.statuses.filter((s) => s !== 'Needs Revision')
-                      : ['Needs Revision'],
-                  }))
-                }
-              />
-              <StatCard
-                label="Patterns & Topics"
-                value={`${stats.uniquePatterns} / ${stats.uniqueTopics}`}
-                icon={<Layers className="h-4 w-4 text-[var(--accent-text)]" />}
-                subtitle="Click to inspect mastery breakdown"
-                onClick={() => setActiveView('taxonomy')}
-              />
-            </div>
+                  <span>patterns</span>
+                  <span className="text-[var(--text-muted)]">&middot;</span>
+                  <span className="font-mono font-semibold text-[var(--text-primary)]">
+                    {stats.uniqueTopics}
+                  </span>
+                  <span>topics</span>
+                </button>
+              </div>
+            </Card>
 
             <FilterBar
               filters={filters}
@@ -518,34 +523,40 @@ export function App() {
                 }
               />
             )}
-          </>
+          </div>
         )}
 
         {activeView === 'taxonomy' && (
-          <TaxonomyView
-            questions={questions}
-            onFilterByPattern={handleJumpToPattern}
-            onFilterByTopic={handleJumpToTopic}
-          />
+          <div key="taxonomy" className="view-enter">
+            <TaxonomyView
+              questions={questions}
+              onFilterByPattern={handleJumpToPattern}
+              onFilterByTopic={handleJumpToTopic}
+            />
+          </div>
         )}
 
         {activeView === 'flashcards' && (
-          <FlashcardView
-            questions={questions}
-            onUpdateQuestion={handleUpdateQuestion}
-            onGoToSync={() => setActiveView('sync')}
-          />
+          <div key="flashcards" className="view-enter">
+            <FlashcardView
+              questions={questions}
+              onUpdateQuestion={handleUpdateQuestion}
+              onGoToSync={() => setActiveView('sync')}
+            />
+          </div>
         )}
 
         {activeView === 'sync' && (
-          <SyncView
-            questions={questions}
-            profile={profile}
-            onSyncComplete={handleSyncComplete}
-            onBulkAddQuestions={handleBulkAdd}
-            onRequestClearAll={() => setConfirmClearAll(true)}
-            onNotify={notify}
-          />
+          <div key="sync" className="view-enter">
+            <SyncView
+              questions={questions}
+              profile={profile}
+              onSyncComplete={handleSyncComplete}
+              onBulkAddQuestions={handleBulkAdd}
+              onRequestClearAll={() => setConfirmClearAll(true)}
+              onNotify={notify}
+            />
+          </div>
         )}
       </main>
 

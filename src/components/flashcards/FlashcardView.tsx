@@ -228,10 +228,19 @@ export function FlashcardView({
 
           {/* Flashcard */}
           <Card
+            key={`${current.id}-${flipped ? 'back' : 'front'}`}
             padding="lg"
             interactive
             onClick={() => setFlipped((prev) => !prev)}
-            className="min-h-[320px] flex flex-col justify-between transition-all"
+            className={`card-flip-in min-h-[320px] flex flex-col justify-between transition-all ${
+              !hideDifficulty
+                ? current.difficulty === 'Easy'
+                  ? 'border-emerald-500/30 hover:border-emerald-500/50'
+                  : current.difficulty === 'Medium'
+                    ? 'border-amber-500/30 hover:border-amber-500/50'
+                    : 'border-rose-500/30 hover:border-rose-500/50'
+                : ''
+            }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -444,6 +453,24 @@ export function FlashcardView({
             >
               Next
             </Button>
+          </div>
+
+          <div className="flex items-center justify-center gap-4 text-[11px] text-[var(--text-muted)] pt-1">
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] font-mono text-[10px]">
+                &larr;
+              </kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] font-mono text-[10px]">
+                &rarr;
+              </kbd>
+              <span>Navigate</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] font-mono text-[10px]">
+                Space
+              </kbd>
+              <span>Flip card</span>
+            </span>
           </div>
         </>
       )}
